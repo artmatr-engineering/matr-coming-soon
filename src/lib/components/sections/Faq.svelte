@@ -4,9 +4,10 @@
 	import Heading from '$lib/components/ui/Heading.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { faqContent as defaultFaq } from '$lib/content';
+	import type { FaqContent } from '$lib/content/types';
 	import { cn } from '$lib/cn';
 
-	let { faqContent = defaultFaq } = $props();
+	let { faqContent = defaultFaq }: { faqContent?: FaqContent } = $props();
 	let openIndex = $state<number | null>(0);
 
 	function toggle(i: number) {
@@ -44,6 +45,9 @@
 						<div transition:slide={{ duration: 250 }}>
 							<Heading level={4} tag="p" weight="medium" tone="muted" class="max-w-3xl px-container pb-6 md:px-8">
 								{item.answer}
+								{#if item.link}
+									<a href={item.link.href} class="mt-3 block w-fit text-ink underline underline-offset-4">{item.link.label}</a>
+								{/if}
 							</Heading>
 						</div>
 					{/if}

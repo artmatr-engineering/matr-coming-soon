@@ -2,23 +2,27 @@
 	import Heading from '$lib/components/ui/Heading.svelte';
 	import { orderContent } from '$lib/content';
 	import { calculatePriceCents, formatPrice } from '$lib/pricing/calculate';
+	import { tuxedoPricing } from '$lib/pricing/config';
+	import tuxedo from '$lib/content/tuxedo.json';
 	import { cn } from '$lib/cn';
 
 	let {
+		isTuxedo = false,
 		selected,
 		onpick
 	}: {
+		isTuxedo?: boolean;
 		selected: { widthIn: number; heightIn: number } | null;
 		onpick: (widthIn: number, heightIn: number) => void;
 	} = $props();
 
 	const { heading, hint, note, pickAriaTemplate, sizes } = orderContent.samples;
 
-	const samples = sizes.map((s) => ({
+	const samples = $derived(sizes.map((s) => ({
 		...s,
 		label: `${s.widthIn} × ${s.heightIn}″`,
-		priceCents: calculatePriceCents(s.widthIn, s.heightIn).priceCents
-	}));
+		priceCents: calculatePriceCents(s.widthIn, s.heightIn, isTuxedo ? tuxedoPricing : undefined).priceCents
+	})));
 
 	const maxWidthIn = Math.max(...sizes.map((s) => s.widthIn));
 	const maxHeightIn = Math.max(...sizes.map((s) => s.heightIn));
@@ -26,6 +30,7 @@
 	let compareAtCents = $state<Record<string, number>>({});
 
 	$effect(() => {
+		if (isTuxedo) return;
 		let cancelled = false;
 		Promise.all(
 			samples.map(async (s) => {
@@ -95,5 +100,5 @@
 		{/each}
 	</div>
 
-	<Heading level={6} tag="p" tone="muted" class="mt-2">{note}</Heading>
+	<Heading level={6} tag="p" tone="muted" class="mt-2">{isTuxedo ? tuxedo.rate : note}</Heading>
 </div>

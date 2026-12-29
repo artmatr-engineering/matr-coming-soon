@@ -6,7 +6,7 @@
 	import { handcraftedContent, heroContent } from '$lib/content';
 </script>
 
-<Hero hero={heroContent.home} peek={heroContent.oilEdition} logos />
+<Hero hero={heroContent.home} peek={heroContent.tuxedo} logos />
 <Section id="handcrafted" tone="surface">
 	<Heading level={3} tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" balance={false} class="max-w-[900px]">
 		{handcraftedContent.body}

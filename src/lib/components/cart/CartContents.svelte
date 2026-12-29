@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { dev } from '$app/environment';
+	import { page } from '$app/state';
 	import Heading from '$lib/components/ui/Heading.svelte';
 	import ArrowLink from '$lib/components/ui/ArrowLink.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -7,7 +9,7 @@
 	import { pendingUploadProgress, submitCheckout } from '$lib/cart/checkout';
 	import { checkoutStatus } from '$lib/cart/checkout-status.svelte';
 	import { trackEvent } from '$lib/analytics/track';
-	import { MAX_ITEM_QUANTITY, STRETCH_SERVICE_OPTION_ID } from '$lib/pricing/config';
+	import { productNames, MAX_ITEM_QUANTITY, STRETCH_SERVICE_OPTION_ID } from '$lib/pricing/config';
 	import { formatPrice } from '$lib/pricing/calculate';
 
 	let { formToken }: { formToken: string } = $props();
@@ -52,6 +54,7 @@
 	}
 
 	async function checkout() {
+		if (page.data.reviewPreview) return;
 		error = '';
 		loading = true;
 		const paymentWindow = window.open('about:blank', '_blank');
@@ -62,6 +65,8 @@
 </script>
 
 <div class="flex h-full flex-col">
+	{#if dev}<p class="pb-3 text-sm font-medium">Local checkout test · No charge. Try code TEST10.</p>{/if}
+	{#if page.data.reviewPreview}<p class="pb-3 text-sm font-medium">Preview only. Checkout is disabled.</p>{/if}
 	<div class="min-h-0 flex-1 overflow-y-auto">
 		{#if cart.items.length === 0}
 			<div class="border border-dashed border-line px-6 py-10 text-center">
@@ -84,13 +89,14 @@
 
 						<div class="min-w-0 flex-1">
 							<Heading level={5} tag="p" weight="medium" class="truncate">
-								{item.projectName || orderContent.form.untitledLabel} ({(item.options.some((opt) => opt.id === STRETCH_SERVICE_OPTION_ID)
+								{productNames[item.product]} · {item.projectName || orderContent.form.untitledLabel}
+								{#if item.product === 'oil-edition'}({(item.options.some((opt) => opt.id === STRETCH_SERVICE_OPTION_ID)
 									? orderContent.form.printTypeStretchedLabel
 									: orderContent.form.printTypeRolledLabel
-								).toLowerCase()})
+								).toLowerCase()}){/if}
 							</Heading>
 							<Heading level={6} tag="p" tone="muted" class="mt-0.5">
-								{item.widthIn} x {item.heightIn} in
+								{item.rawWidth} × {item.rawHeight} {item.rawUnit}
 							</Heading>
 							{#each item.options.filter((opt) => opt.id !== STRETCH_SERVICE_OPTION_ID) as opt (opt.id)}
 								<Heading level={6} tag="p" tone="muted" class="ml-3 flex items-center gap-1.5">
@@ -219,7 +225,7 @@
 						: orderContent.cart.checkoutLoadingLabel
 					: orderContent.cart.checkoutLabel}
 				{loading}
-				disabled={loading || cart.items.length === 0 || checkoutStatus.awaitingPayment}
+				disabled={page.data.reviewPreview || loading || cart.items.length === 0 || checkoutStatus.awaitingPayment}
 				onclick={checkout}
 				class="mt-4 w-full"
 			/>

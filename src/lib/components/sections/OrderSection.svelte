@@ -4,15 +4,13 @@
 	import OrderForm from './OrderForm.svelte';
 	import Strengths from './Strengths.svelte';
 
-	let { formToken, photo = false }: { formToken: string; photo?: boolean } = $props();
+	let { formToken }: { formToken: string } = $props();
 </script>
 
 <Section id="order" tone="surface" contained={false} fullHeight>
 	<Container>
-		<OrderForm {formToken} {photo} />
+		<OrderForm {formToken} />
 	</Container>
 
-	{#if !photo}
-		<Strengths />
-	{/if}
+	<Strengths />
 </Section>

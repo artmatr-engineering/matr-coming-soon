@@ -8,7 +8,7 @@ import {
   type WeightVariant,
 } from "$lib/shipping/calculate";
 import {
-  STRETCH_SERVICE_OPTION_ID,
+  STRETCH_SERVICE_OPTION_ID, productNames, type Product,
 } from "$lib/pricing/config";
 
 const MUTATION = `
@@ -74,6 +74,7 @@ export interface DraftOrderLineItemOption {
 }
 
 export interface DraftOrderLineItem {
+  product: Product;
   projectName?: string;
   widthIn: number;
   heightIn: number;
@@ -105,6 +106,12 @@ function shopifyCredentials(): {
   const version = env.SHOPIFY_API_VERSION || "2025-01";
   if (!domain || !token) throw new Error("Shopify is not configured.");
   return { domain, token, version };
+}
+
+function tuxedoVariantGid(): string {
+  const id = env.SHOPIFY_TUXEDO_VARIANT_ID;
+  if (!id) throw new Error("Tuxedo Original variant is not configured.");
+  return id.startsWith("gid://") ? id : `gid://shopify/ProductVariant/${id}`;
 }
 
 function printVariantGids(): { rolled: string; stretched: string } {
@@ -277,6 +284,7 @@ export async function createDraftOrder(
     const weightLb = calculateItemWeightLb(item.widthIn, item.heightIn, optionIds);
 
     const customAttributes = [
+      { key: "Product", value: productNames[item.product] },
       {
         key: "Project name",
         value: item.projectName?.trim() || orderContent.form.untitledLabel,
@@ -294,7 +302,9 @@ export async function createDraftOrder(
     ];
 
     return {
-      variantId: await resolveTierVariant(
+      variantId: item.product === "tuxedo-original"
+        ? tuxedoVariantGid()
+        : await resolveTierVariant(
         isStretched ? variants.stretched : variants.rolled,
         weightLb,
       ),
@@ -311,7 +321,7 @@ export async function createDraftOrder(
     args.note ??
     args.items
       .map((item) => {
-        const base = `Custom Oil Print - ${item.widthIn} x ${item.heightIn} in, Qty: ${item.quantity}`;
+        const base = `${productNames[item.product]} - ${item.widthIn} x ${item.heightIn} in, Qty: ${item.quantity}`;
         return item.projectName ? `${base} - ${item.projectName}` : base;
       })
       .join("; ");

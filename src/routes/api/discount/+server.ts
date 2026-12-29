@@ -1,3 +1,5 @@
+import { dev } from '$app/environment';
+import { localDiscount, requireLocal } from '$lib/server/local-checkout';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { verifySession } from '$lib/server/security';
 import { lookupDiscountCode } from '$lib/server/shopify';
@@ -7,7 +9,7 @@ function fail(error: string, status = 400) {
 	return json({ ok: false, error }, { status });
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
 	const body = await request.json().catch(() => null);
 	if (!body) return fail('Invalid request body.');
 
@@ -22,7 +24,8 @@ export const POST: RequestHandler = async ({ request }) => {
 	}
 
 	try {
-		const discount = await lookupDiscountCode(code);
+		if (dev) requireLocal(url);
+		const discount = dev ? localDiscount(code) : await lookupDiscountCode(code);
 		const discountCents = computeDiscountCents(subtotalCents, discount);
 		return json({ ok: true, code, title: discount.title, discountCents });
 	} catch (err) {

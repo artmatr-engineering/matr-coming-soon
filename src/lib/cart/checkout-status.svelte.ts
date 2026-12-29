@@ -32,6 +32,10 @@ export function beginAwaitingPayment(orderId: string, paymentWindow?: Window | n
 			const res = await fetch(`/api/order/${orderId}/status`);
 			if (res.ok) {
 				const data = await res.json();
+				if (data.status === 'cancelled') {
+					stopPolling();
+					return;
+				}
 				if (data.status === 'paid') {
 					cart.clear();
 					toast.show(orderContent.cart.paymentConfirmedToast);

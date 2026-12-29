@@ -3,12 +3,19 @@
 
 	let {
 		label,
+		convertUnits = false,
 		width = $bindable(''),
 		height = $bindable(''),
 		unit = $bindable('in')
-	}: { label?: string; width?: string; height?: string; unit?: 'cm' | 'in' } = $props();
+	}: { label?: string; convertUnits?: boolean; width?: string; height?: string; unit?: 'cm' | 'in' } = $props();
 
 	function setUnit(u: 'cm' | 'in') {
+		if (convertUnits && unit !== u) {
+			const factor = u === 'cm' ? 2.54 : 1 / 2.54;
+			const convert = (value: string) => value == null || value === '' ? '' : String(+((Number(value) * factor).toFixed(10)));
+			width = convert(width);
+			height = convert(height);
+		}
 		unit = u;
 	}
 
@@ -27,6 +34,7 @@
 			inputmode="decimal"
 			placeholder="W"
 			aria-label="Width"
+			step="any"
 			bind:value={width}
 			class={fieldClass}
 		/>
@@ -37,6 +45,7 @@
 			inputmode="decimal"
 			placeholder="H"
 			aria-label="Height"
+			step="any"
 			bind:value={height}
 			class={fieldClass}
 		/>

@@ -3,8 +3,6 @@
 	import Preloader from '$lib/components/layout/Preloader.svelte';
 	import SmoothScroll from '$lib/components/layout/SmoothScroll.svelte';
 	import CookieConsentBanner from '$lib/components/layout/CookieConsentBanner.svelte';
-	import AnnouncementBar from '$lib/components/layout/AnnouncementBar.svelte';
-	import { announcementState } from '$lib/components/layout/announcement-state.svelte';
 	import Header from '$lib/components/layout/Header.svelte';
 	import ArtistHeader from '$lib/components/layout/ArtistHeader.svelte';
 	import ArtistFooter from '$lib/components/layout/ArtistFooter.svelte';
@@ -18,14 +16,14 @@
 	import { heroDirection } from '$lib/hero/pages';
 	import { consentState } from '$lib/consent/consent-state.svelte';
 	import { siteContent } from '$lib/content';
-	import photo from '$lib/content/photo.json';
+	import tuxedo from '$lib/content/tuxedo.json';
 	import type { LayoutProps } from './$types';
 
-	const photoPage = $derived(page.route.id === '/photo-oil-editions');
-	const pageTitle = $derived(photoPage ? photo.title : 'Matr Labs');
-	const pageDescription = $derived(photoPage ? photo.description : 'Your art in real oil paint. Order an Oil Edition, or make something bigger with our studio.');
-	const canonical = $derived(photoPage ? `${siteContent.url}/photo-oil-editions` : siteContent.url);
-	const shareImage = $derived(siteContent.url + (photoPage ? photo.story.image : '/images/og-share.webp'));
+	const tuxedoPage = $derived(page.route.id === '/tuxedo-originals');
+	const pageTitle = $derived(tuxedoPage ? tuxedo.title : 'Matr Labs');
+	const pageDescription = $derived(tuxedoPage || page.route.id === '/' ? tuxedo.description : 'Your art in real oil paint. Order an Oil Edition, or make something bigger with our studio.');
+	const canonical = $derived(tuxedoPage ? `${siteContent.url}/tuxedo-originals` : siteContent.url);
+	const shareImage = $derived(siteContent.url + (tuxedoPage ? '/images/hero/oil-edition-swirl.webp' : '/images/og-share.webp'));
 
 	let { data, children }: LayoutProps = $props();
 
@@ -33,8 +31,6 @@
 
 	// svelte-ignore state_referenced_locally -- seeds initial render (incl. SSR) from the cookie; the banner owns updates after that
 	consentState.dismissed = data.cookieNoticeDismissed;
-	// svelte-ignore state_referenced_locally -- seeds initial render (incl. SSR) from the cookie; the close button owns updates after that
-	announcementState.dismissed = data.announcementDismissed;
 
 	afterNavigate(({ from, to, type }) => {
 		if (!from || !to || type === 'popstate' || from.url.pathname === to.url.pathname) return;
@@ -113,7 +109,7 @@
 	<meta property="og:title" content={pageTitle} />
 	<meta property="og:description" content={pageDescription} />
 	<meta property="og:image" content={shareImage} />
-	{#if !photoPage}
+	{#if !tuxedoPage}
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 	{/if}
@@ -126,13 +122,15 @@
 	<script src="https://analytics.matr.art/api/script.js" data-site-id="db2110d0308a" defer></script>
 </svelte:head>
 
+{#if page.route.id === '/test-checkout/[id]'}
+	{@render children()}
+{:else}
 <SmoothScroll />
 {#if artistSite}
 	<ArtistHeader />
 {:else}
 	<Preloader />
 	<CookieConsentBanner />
-	<AnnouncementBar />
 	<Header formToken={data.formToken} />
 {/if}
 <BackToTop />
@@ -149,4 +147,5 @@
 	<ArtistFooter />
 {:else}
 	<Footer formToken={data.formToken} />
+{/if}
 {/if}

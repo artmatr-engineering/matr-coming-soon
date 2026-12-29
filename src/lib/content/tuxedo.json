@@ -1,0 +1,73 @@
+{
+  "title": "Tuxedo Originals | Matr Labs",
+  "description": "Tuxedo Originals gives digital images the material richness, dimensionality and physical presence of a painting.",
+  "intro": "Combining oil-based color, fine linen and hand-worked surfaces, Matr Labs offers artists and image makers a way to bring their work into the physical world with qualities that conventional digital reproduction cannot readily achieve. The experience of ordering is as straightforward as ordering a print, while the resulting object has the character and desirability of a premium artwork.",
+  "story": {
+    "heading": "Look closer.",
+    "image": "/images/gallery/ack-2.webp",
+    "alt": "Pale pink blossoms on dark branches against a deep blue ground.",
+    "credit": "ACK II · Oil print detail · Layout reference",
+    "detail": "Enlarged detail · Video placeholder",
+    "caption": "Move closer and the weave of the linen comes into view. As you walk past, light and shadow shift across the hand-worked surface."
+  },
+  "pricingLabel": "Price your Tuxedo Original",
+  "studioNote": "You choose the image and size. Our artists take it from there, working the surface by hand in response to your image.",
+  "notice": "Local test checkout · No payment, production order or shipping. Use a sample file.",
+  "faq": {
+    "heading": "Frequently asked\nquestions",
+    "items": [
+      {
+        "question": "How does a Tuxedo Original differ from an Oil Edition?",
+        "answer": "An Oil Edition gives your image a smooth finish in oil on Belgian linen. For a Tuxedo Original, our artists work the surface by hand. The subtle relief catches light as you move around the piece, giving the image a sense of depth."
+      },
+      {
+        "question": "Can I use a photograph?",
+        "answer": "Yes. You can start with a digital photograph, a scan of a film negative or a digital artwork. Choose a file that preserves the detail you want to see at the finished size."
+      },
+      {
+        "question": "How should I prepare my file?",
+        "answer": "Prepare a JPG, PNG or PDF up to 50 MB. We recommend at least 150 pixels per inch at your chosen size. For a 20 × 16 inch piece, that’s 3,000 × 2,400 pixels."
+      },
+      {
+        "question": "Who decides how the surface will feel?",
+        "answer": "Our artists consider the image as a whole. They choose how to work the texture so that light and shadow bring out the character of your image."
+      },
+      {
+        "question": "Will I see a proof?",
+        "answer": "Your order goes straight to our artists, who decide how to bring out the character of your image through texture. We begin work without a separate proof or approval step."
+      },
+      {
+        "question": "How will the colors look in person?",
+        "answer": "Your screen shines light through the image. Linen reflects the light in your room, so the colors can look different from your screen and change with the time of day. The hand-worked texture also varies from piece to piece."
+      },
+      {
+        "question": "Is varnishing available?",
+        "answer": "Yes. Varnishing is optional. The additional cost depends on the size of the work and follows the same pricing as Oil Edition."
+      },
+      {
+        "question": "What if I have a deadline or need advice on delivery or framing?",
+        "answer": "Tell us the size you have in mind, where the work is going and when you need it. Our team can advise you on timing, shipping and framing before you order.",
+        "link": {
+          "label": "Ask the team",
+          "href": "/contact#contact"
+        }
+      },
+      {
+        "question": "Can I collaborate with the artists on a particular finish?",
+        "answer": "For a project you’d like to develop together, talk to Studio+. We can explore a particular surface, material or finish with you and agree on a price for the project.",
+        "link": {
+          "label": "Discuss a Studio+ project",
+          "href": "/contact?type=studio#contact"
+        }
+      }
+    ]
+  },
+  "rate": "Hand texturing included. $1 per square inch for the first 400 square inches, then 75¢ per additional square inch. Varnish optional.",
+  "minimum": "Choose an area of at least 100 square inches (645.16 cm²).",
+  "maximum": "Each side can be up to 48 inches (121.92 cm).",
+  "aspect": "Your image and selected size have different proportions. Adjust the dimensions or choose another file to keep the full composition.",
+  "lowResolution": "This image is below 150 pixels per inch at the selected size.",
+  "localFile": "Your file stays on this computer during local testing.",
+  "previewNote": "The preview shows composition only.",
+  "promoNotice": "We may feature your work in our marketing and social posts."
+}

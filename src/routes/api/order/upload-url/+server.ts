@@ -1,3 +1,6 @@
+import { dev } from '$app/environment';
+import { isReviewPreview } from '$lib/server/preview';
+import { prepareLocalUpload, receiveLocalUpload, requireLocal } from '$lib/server/local-checkout';
 import crypto from 'node:crypto';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { createArtworkUploadUrl, isValidArtworkMeta } from '$lib/server/artwork';
@@ -29,7 +32,8 @@ function isValidFileMeta(value: unknown): value is FileMeta {
 	);
 }
 
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, url }) => {
+	if (isReviewPreview(url)) return fail('Uploads are disabled in this preview.', 403);
 	const body = await request.json().catch(() => null);
 	if (!body) return fail('Invalid request body.');
 
@@ -48,6 +52,11 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 	}
 
+	if (dev) {
+		requireLocal(url);
+		return json({ ok: true, uploads: fileMetas.map(prepareLocalUpload) });
+	}
+
 	try {
 		const uploads = await Promise.all(
 			fileMetas.map((f) => createArtworkUploadUrl(crypto.randomUUID(), f.index, f.fileName))
@@ -57,4 +66,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		console.error('createArtworkUploadUrl failed:', err);
 		return fail('Could not prepare file upload. Please try again.', 500);
 	}
+};
+
+export const PUT: RequestHandler = ({ url, request }) => {
+	requireLocal(url);
+	return receiveLocalUpload(request, url.searchParams.get('local') ?? '');
 };

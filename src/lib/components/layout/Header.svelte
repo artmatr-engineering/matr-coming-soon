@@ -12,7 +12,6 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { smoothScrollIfSamePage } from '$lib/scroll';
-	import { announcementState } from './announcement-state.svelte';
 
 	let { formToken }: { formToken: string } = $props();
 
@@ -94,14 +93,12 @@
 
 	const inkClass = $derived(overDark ? 'text-surface' : 'text-ink');
 	const mobileTone = $derived(overDark && !open ? 'surface' : 'ink');
-	const announcementShown = $derived(!announcementState.dismissed && !announcementState.hiddenByScroll);
 </script>
 
 <header
 	class={cn(
-		'fixed inset-x-0 z-50 w-full [view-transition-name:site-header] transition-[top,transform,background-color] duration-300 ease-out',
+		'fixed inset-x-0 top-0 z-50 w-full [view-transition-name:site-header] transition-[top,transform,background-color] duration-300 ease-out',
 		overDark ? 'bg-transparent' : 'bg-surface',
-		announcementShown ? 'top-6' : 'top-0',
 		hiddenByScroll && !open ? 'max-md:-translate-y-full' : 'max-md:translate-y-0'
 	)}
 >
@@ -170,6 +167,7 @@
 			{#each navContent.items as item (item.href)}
 				<a
 					href={item.href}
+					aria-label={item.label}
 					aria-current={item.href === page.url.pathname ? 'page' : undefined}
 					onclick={(e) => navigate(e, item.href)}
 					class="py-2"

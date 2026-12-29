@@ -2,6 +2,8 @@ import {
 	pricingConfig,
 	addOnOptions,
 	addOnPricingConfigs,
+	TUXEDO_MIN_AREA,
+	MAX_PRINT_SIDE_IN,
 	type PricingConfig,
 	type AddOnOption
 } from './config';
@@ -38,6 +40,13 @@ export function toInches(value: number, unit: 'in' | 'cm'): number {
 	return unit === 'cm' ? cmToInches(value) : value;
 }
 
+export function tuxedoSizeError(widthIn: number, heightIn: number) {
+	if (![widthIn, heightIn].every((n) => Number.isFinite(n) && n > 0)) return 'invalid';
+	if (Math.max(widthIn, heightIn) > MAX_PRINT_SIDE_IN) return 'maximum';
+	if (widthIn * heightIn < TUXEDO_MIN_AREA - 1e-8) return 'minimum';
+	return null;
+}
+
 export function calculatePriceCents(
 	widthIn: number,
 	heightIn: number,
@@ -58,8 +67,8 @@ export function calculatePriceCents(
 		lowerBound = zone.upToSqIn;
 	}
 
-	const centsExact = Math.round(price * 100);
-	const priceCents = Math.ceil(centsExact / 100) * 100;
+	const centsExact = Math.round(price * 100 + (cfg.rounding === 'cent' ? 1e-8 : 0));
+	const priceCents = cfg.rounding === 'cent' ? centsExact : Math.ceil(centsExact / 100) * 100;
 
 	return { billableWidthIn: w, billableHeightIn: h, sqIn, priceCents };
 }

@@ -72,6 +72,8 @@
 
 	const peekImage =$derived(peek?.background?.image ?? peek?.images?.[0]);
 	const ctaInPage = $derived(hero.cta.href.startsWith('#'));
+	const home = $derived(page.route.id === '/');
+	const tuxedo = $derived(page.route.id === '/tuxedo-originals');
 	const studio = $derived(page.route.id === '/studio');
 	let ctaHovered = $state(false);
 	let peekLoaded = $state(false);
@@ -159,8 +161,8 @@
 	contained={false}
 	class={cn(
 		'relative isolate justify-between overflow-hidden bg-transparent',
-		hero.secondary && 'min-h-svh pt-0',
-		hero.secondary && (consentState.dismissed ? 'pb-6 md:pb-10' : 'pb-32 md:pb-24'),
+		(home || tuxedo) && 'min-h-svh pt-0',
+		(home || tuxedo) && (consentState.dismissed ? 'pb-6 md:pb-10' : 'pb-32 md:pb-24'),
 		studio && 'max-md:pt-0'
 	)}
 >
@@ -206,7 +208,7 @@
 				</picture>
 			{/if}
 			<div class="absolute inset-0 bg-linear-to-t from-shade/85 via-shade/25 to-transparent"></div>
-			<div class={cn('absolute inset-0 bg-linear-to-r to-transparent', hero.secondary || studio ? 'from-shade/75 via-shade/30' : 'from-shade/55 via-shade/10')}></div>
+			<div class={cn('absolute inset-0 bg-linear-to-r to-transparent', home || tuxedo || studio ? 'from-shade/75 via-shade/30' : 'from-shade/55 via-shade/10')}></div>
 			<div class="absolute inset-x-0 top-0 h-48 bg-linear-to-b from-shade/60 to-transparent"></div>
 		</div>
 	{/if}
@@ -236,17 +238,20 @@
 			{@render stage()}
 		{:else}
 			<div class="@container relative px-container md:px-28">
+				{#if tuxedo}
+					<span class="mb-3 inline-block rounded-full border border-white/50 bg-black/30 px-3 py-1 text-xs text-white">Placeholder image</span>
+				{/if}
 				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={logos ? 'tight' : 'none'} tracking="tighter" tone="surface">
 					{#each headlineLines as text, i (i)}
 						<span
-							class={cn('block w-fit', page.route.id === '/' && i === 1 && 'text-[1.3em] leading-none tracking-tighter')}
+							class={cn('block w-fit', home && i === 1 && 'text-[1.3em] leading-none tracking-tighter')}
 							style={line(i + 1)}
 						>{text}</span>
 					{/each}
 				</Heading>
 				{#if hero.description}
-					<div class={hero.secondary ? 'mt-3 max-w-3xl border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
-						<Heading level={4} tag="p" size={studio || hero.secondary ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" class="max-w-3xl">{hero.description}</Heading>
+					<div class={home ? 'mt-3 max-w-3xl border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
+						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" class="max-w-3xl">{hero.description}</Heading>
 					</div>
 				{/if}
 			</div>
@@ -258,9 +263,9 @@
 		{@render pagerLink(nextPage, 'next')}
 	</div>
 
-	<div class={cn('shrink-0 px-container md:px-28', hero.secondary ? 'mt-3 md:mt-5' : 'mt-10 mb-12 md:mt-14')}>
+	<div class={cn('shrink-0 px-container md:px-28', home || tuxedo ? 'mt-3 md:mt-5' : 'mt-10 mb-12 md:mt-14')}>
 		<div class="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-			<div class={cn('flex flex-col items-start', hero.secondary && 'w-full max-w-3xl')}>
+			<div class={cn('flex flex-col items-start', home && 'w-full max-w-3xl')}>
 			<a
 				href={hero.cta.href}
 				onmouseenter={showPeek}
@@ -269,9 +274,9 @@
 				onblur={hidePeek}
 				onclick={onCtaClick}
 				style={line(contentStart)}
-				class="group inline-flex items-center gap-3 rounded-full bg-brand px-8 py-4 text-ink shadow-xl transition-colors duration-300 hover:bg-brand-accent md:px-10 md:py-5"
+				class={cn('group inline-flex items-center gap-3 rounded-full bg-brand px-8 py-4 text-ink shadow-xl transition-colors duration-300 hover:bg-brand-accent md:px-10 md:py-5', home && 'max-sm:px-5')}
 			>
-				<Heading level={4} tag="span" size="md" sizeMd="lg" weight="semibold" tone="ink">{hero.cta.label}</Heading>
+				<Heading level={4} tag="span" size={home ? "base" : "md"} sizeMd="lg" weight="semibold" tone="ink">{hero.cta.label}</Heading>
 				<Icon
 					name="arrow-right"
 					class={cn(
@@ -280,18 +285,8 @@
 					)}
 				/>
 			</a>
-			{#if hero.secondary}
-				{@const link = hero.secondary}
-				<div class="mt-3 w-full border-t border-surface pt-3 md:mt-5 md:pt-5" style={line(contentStart + 4)}>
-					<Heading level={4} tag="p" size="base" sizeMd="md" weight="medium" leading="snug" tone="surface">{link.description}</Heading>
-					<a href={link.href} class="group mt-3 inline-flex items-center gap-3 rounded-full border-2 border-surface px-6 py-3 text-surface transition-colors hover:bg-surface hover:text-ink" onclick={() => trackEvent('hero_cta_click', { to: link.href })}>
-						<Heading tag="span" size="base" sizeMd="md" weight="semibold">{link.label}</Heading>
-						<Icon name="arrow-right" class="h-5 w-5 transition-transform group-hover:translate-x-1" />
-					</a>
-				</div>
-			{/if}
 			</div>
-			<div style={line(contentStart + 1)} class={cn('flex w-full items-center justify-between gap-3 md:w-auto md:justify-start', hero.secondary && 'md:absolute md:top-6 md:right-0')}>
+			<div style={line(contentStart + 1)} class={cn('flex w-full items-center justify-between gap-3 md:w-auto md:justify-start', home && 'md:absolute md:top-6 md:right-0')}>
 				<a
 					href={prevPage.href}
 					aria-label={`Previous: ${prevPage.label}`}

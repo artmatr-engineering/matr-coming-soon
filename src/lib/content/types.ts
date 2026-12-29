@@ -1,12 +1,7 @@
-export interface AnnouncementContent {
-	link: string;
-	photoLink: string;
-	text: string;
-}
-
 export interface FaqItem {
 	question: string;
 	answer: string;
+	link?: { label: string; href: string };
 }
 export interface FaqContent {
 	heading: string;
@@ -34,7 +29,6 @@ export interface BrandLogo {
 	src: string;
 }
 export interface HeroVariant {
-	secondary?: { description: string; label: string; href: string };
 	headline: string;
 	background?: { image: string; imagePhone?: string; video?: string; videoPhone?: string; cropBorder?: boolean };
 	images?: string[];
@@ -42,7 +36,7 @@ export interface HeroVariant {
 	cta: { label: string; href: string };
 }
 export interface HeroContent {
-	photo: HeroVariant;
+	tuxedo: HeroVariant;
 	home: HeroVariant;
 	oilEdition: HeroVariant;
 	studio: HeroVariant;
