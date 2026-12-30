@@ -23,7 +23,7 @@
 	const pageTitle = $derived(tuxedoPage ? tuxedo.title : 'Matr Labs');
 	const pageDescription = $derived(tuxedoPage || page.route.id === '/' ? tuxedo.description : 'Your art in real oil paint. Order an Oil Edition, or make something bigger with our studio.');
 	const canonical = $derived(tuxedoPage ? `${siteContent.url}/tuxedo-originals` : siteContent.url);
-	const shareImage = $derived(siteContent.url + (tuxedoPage ? '/images/hero/oil-edition-swirl.webp' : '/images/og-share.webp'));
+	const shareImage = $derived(siteContent.url + (tuxedoPage ? '/images/tuxedo/desktop.webp' : '/images/og-share.webp'));
 
 	let { data, children }: LayoutProps = $props();
 

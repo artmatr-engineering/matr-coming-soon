@@ -7,7 +7,8 @@
       "video": "/videos/home/hero-desktop.mp4",
       "videoPhone": "/videos/home/hero-phone.mp4"
     },
-    "description": "Send us your image. Our artists bring it to life on linen with the texture and depth of a painting.",
+    "description": "What if you could turn your image into a richly textured oil painting as easily as ordering a print?",
+    "wordmark": { "intro": "That’s why we created the", "name": "Tuxedo Original" },
     "cta": {
       "label": "Order Your Tuxedo Original.",
       "href": "/tuxedo-originals"
@@ -36,8 +37,14 @@
   },
   "tuxedo": {
     "headline": "Tuxedo Originals",
-    "background": { "image": "/images/hero/oil-edition-swirl.webp" },
-    "description": "is a new category of artwork that gives digital images the material richness, dimensionality and physical presence of a painting.",
+    "background": {
+      "image": "/images/tuxedo/desktop.webp",
+      "imagePhone": "/images/tuxedo/phone.webp",
+      "video": "/videos/tuxedo/desktop.mp4",
+      "videoPhone": "/videos/tuxedo/phone.mp4"
+    },
+    "lead": "A new way for artists to create.",
+    "description": "Our signature process introduces a rich, dimensional texture that gives your work the physical presence of a painting.",
     "cta": { "label": "See sizes & pricing", "href": "#order" }
   },
   "studio": {

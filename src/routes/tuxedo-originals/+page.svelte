@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { heroPresentation } from '$lib/hero/presentation';
 	import Hero from '$lib/components/sections/Hero.svelte';
 	import Faq from '$lib/components/sections/Faq.svelte';
 	import Heading from '$lib/components/ui/Heading.svelte';
+	import TuxedoWordmark from '$lib/components/ui/TuxedoWordmark.svelte';
 	import Section from '$lib/components/ui/Section.svelte';
 	import { heroContent } from '$lib/content';
 	import tuxedo from '$lib/content/tuxedo.json';
@@ -15,20 +18,33 @@
 <Hero hero={heroContent.tuxedo} />
 
 <Section tone="surface">
-	<Heading level={2} tag="p" size="lg" sizeMd="xl" weight="medium" leading="snug" balance={false} class="max-w-[900px]">
-		{tuxedo.intro}
-	</Heading>
+	<div class="max-w-[900px] space-y-5 md:space-y-7">
+		<Heading level={2} size="lg" sizeMd="xl" weight="medium" leading="snug">
+			{tuxedo.intro.opening}
+		</Heading>
+		<Heading tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" balance={false}>
+			{tuxedo.intro.body}
+		</Heading>
+		<Heading tag="p" size="md" sizeMd="lg" weight="medium" leading="snug">
+			{#if heroPresentation(page.url) === 'card'}
+				{tuxedo.intro.closing} Tuxedo Original.
+			{:else}
+				{tuxedo.intro.closing}
+				<span class="inline-block whitespace-nowrap"><TuxedoWordmark name="Tuxedo Original" dark />.</span>
+			{/if}
+		</Heading>
+	</div>
 
 	<figure id="look-closer" class="mt-12 scroll-mt-28 border-t border-ink pt-6 md:mt-16">
 		<Heading level={2} size="2xl" tracking="tighter" class="mb-6">{story.heading}</Heading>
 		<div class="grid gap-4 md:grid-cols-5 md:gap-6">
 			<div class="md:col-span-2">
-				<img src={story.image} alt={story.alt} width="1000" height="1023" loading="lazy" class="w-full" />
+				<img src={story.image} alt={story.alt} width="1200" height="1600" loading="lazy" class="w-full" />
 				<Heading tag="p" size="sm" weight="medium" class="mt-2">{story.credit}</Heading>
 			</div>
 			<div class="grid grid-rows-[1fr_auto] md:col-span-3">
-				<div class="relative aspect-[3/2] overflow-hidden md:aspect-auto">
-					<img src={story.image} alt="" loading="lazy" class="absolute inset-0 h-full w-full origin-[52%_34%] scale-[2.2] object-cover object-[52%_34%]" />
+				<div class="relative aspect-[3/4] overflow-hidden md:aspect-auto">
+					<img src={story.detailImage} alt={story.detailAlt} width="1800" height="2400" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-[50%_28%]" />
 				</div>
 				<Heading tag="p" size="sm" weight="medium" class="mt-2">{story.detail}</Heading>
 			</div>

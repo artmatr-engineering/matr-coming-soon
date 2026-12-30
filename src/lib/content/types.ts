@@ -33,6 +33,8 @@ export interface HeroVariant {
 	background?: { image: string; imagePhone?: string; video?: string; videoPhone?: string; cropBorder?: boolean };
 	images?: string[];
 	description: string;
+	lead?: string;
+	wordmark?: { intro: string; name: string };
 	cta: { label: string; href: string };
 }
 export interface HeroContent {

@@ -179,9 +179,9 @@
 						tone={mobileTone}
 						underline={item.href === page.url.pathname}
 						balance={false}
-						class="whitespace-nowrap transition-colors duration-300"
+						class="whitespace-nowrap transition-colors duration-300 max-[410px]:text-[3.1vw]"
 					>
-						{item.shortLabel ?? item.label}
+						{item.label}
 					</Heading>
 				</a>
 			{/each}

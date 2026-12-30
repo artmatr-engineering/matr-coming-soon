@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { dev } from '$app/environment';
+	import { heroPresentation } from '$lib/hero/presentation';
 	import Section from '$lib/components/ui/Section.svelte';
 	import Heading from '$lib/components/ui/Heading.svelte';
+	import TuxedoWordmark from '$lib/components/ui/TuxedoWordmark.svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
 	import { heroPages, heroPageIndex } from '$lib/hero/pages';
 	import LazyImage from '$lib/components/ui/LazyImage.svelte';
@@ -73,6 +76,8 @@
 	const peekImage =$derived(peek?.background?.image ?? peek?.images?.[0]);
 	const ctaInPage = $derived(hero.cta.href.startsWith('#'));
 	const home = $derived(page.route.id === '/');
+	const card = $derived(heroPresentation(page.url) === 'card');
+	const compact = $derived(card && !(dev && ['card-bodoni', 'card-gill', 'card-modern'].includes(page.url.searchParams.get('wordmark') ?? '')));
 	const tuxedo = $derived(page.route.id === '/tuxedo-originals');
 	const studio = $derived(page.route.id === '/studio');
 	let ctaHovered = $state(false);
@@ -238,20 +243,89 @@
 			{@render stage()}
 		{:else}
 			<div class="@container relative px-container md:px-28">
-				{#if tuxedo}
-					<span class="mb-3 inline-block rounded-full border border-white/50 bg-black/30 px-3 py-1 text-xs text-white">Placeholder image</span>
-				{/if}
-				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={logos ? 'tight' : 'none'} tracking="tighter" tone="surface">
-					{#each headlineLines as text, i (i)}
-						<span
-							class={cn('block w-fit', home && i === 1 && 'text-[1.3em] leading-none tracking-tighter')}
-							style={line(i + 1)}
-						>{text}</span>
-					{/each}
+				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={home || !logos ? 'none' : 'tight'} tracking="tighter" tone="surface" class={home ? 'text-[min(12cqw,7.5svh_+_2.5vw,7.5rem)]' : undefined}>
+					{#if tuxedo && compact}
+						<span class="block max-w-[60rem]" style={line(1)}>
+							<img class="block w-full" src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt={hero.headline} />
+						</span>
+					{:else if tuxedo && !card}
+						<span class="block w-full max-w-[7.5em]" style={line(1)}>
+							<TuxedoWordmark name={hero.headline} headline />
+						</span>
+					{:else}
+						{#each headlineLines as text, i (i)}
+							<span
+								class={cn(
+									'block w-fit',
+									home && i === 0 && 'text-[0.91em] tracking-tighter',
+									home && i === 1 && 'pt-[0.08em] text-[1.34em] tracking-tighter',
+									home && 'leading-none'
+								)}
+								style={line(i + 1)}
+							>{text}</span>
+						{/each}
+					{/if}
 				</Heading>
-				{#if hero.description}
-					<div class={home ? 'mt-3 max-w-3xl border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
-						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" class="max-w-3xl">{hero.description}</Heading>
+				{#if home && compact}
+					<div class="mt-4 max-w-[68rem] border-t border-white/75 pt-3 text-white md:mt-5 md:pt-4" style={line(contentStart + 2)}>
+						<p class="text-[14px] leading-snug font-medium md:text-[18px]">Introducing:</p>
+						<a href={hero.cta.href} onclick={onCtaClick} class="tuxedo-link">
+							<img src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt="Tuxedo Originals" />
+							<span class="flex shrink-0 items-center gap-2 md:gap-4">
+								<span class="max-[510px]:max-w-[6em] max-[510px]:text-center">Explore and Order</span>
+								<span class="tuxedo-arrow"><Icon name="arrow-right" class="size-5 md:size-6" /></span>
+							</span>
+						</a>
+						<p class="mt-3 max-w-[68rem] text-[clamp(0.9375rem,2.1cqw,1.5rem)] leading-snug font-medium tracking-normal md:mt-4">{hero.description}</p>
+					</div>
+				{:else if home && card && hero.wordmark}
+					{@const modern = dev && page.url.searchParams.get('wordmark') === 'card-modern'}
+					{@const cardName = modern ? 'Tuxedo Originals' : hero.wordmark.name}
+					<a
+						href={hero.cta.href}
+						onclick={onCtaClick}
+						style={line(contentStart + 2)}
+						aria-label={cardName + ' — Explore and order'}
+						class="group mt-5 block max-w-[68rem] rounded-xl border border-white/55 bg-black/40 px-4 py-4 text-white backdrop-blur-sm transition-colors hover:border-brand hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:mt-7 md:px-6 md:py-5"
+					>
+						<span class="block text-[clamp(0.9375rem,2.1cqw,1.5rem)] leading-snug font-medium tracking-normal">{hero.description}</span>
+						<span class="mt-4 flex h-px items-center before:h-px before:flex-1 before:bg-white/30 after:h-px after:flex-1 after:bg-white/30 md:mt-5">
+							<span class="px-3 text-[15px] leading-none font-medium tracking-normal md:px-4 md:text-[18px]">Introducing…</span>
+						</span>
+						<span class="flex items-center justify-between gap-2 pt-4 md:pt-5">
+							{#if modern}
+								<img src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt={cardName} class="w-[62%] max-w-[23.625rem] min-w-0" />
+							{:else if dev && page.url.searchParams.get('wordmark') === 'card-bodoni'}
+								<span class="flex w-[55%] max-w-[21rem] min-w-0 items-start gap-1">
+									<img src="/images/logos/tuxedo-original.png" width="1606" height="222" alt={hero.wordmark.name} class="min-w-0" />
+									<span class="text-xs leading-none md:text-lg">™</span>
+								</span>
+							{:else}
+								<img src="/images/logos/tuxedo-original-gill.png" width="2911" height="376" alt={hero.wordmark.name} class="w-[55%] max-w-[21rem] min-w-0" />
+							{/if}
+							<span class="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-normal md:gap-4 md:text-md">
+								<span class="max-[480px]:hidden">Explore &amp; order</span>
+								<span class="min-[481px]:hidden">Order</span>
+								<span class="grid size-9 place-items-center rounded-full bg-brand text-ink md:size-12">
+									<Icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" />
+								</span>
+							</span>
+						</span>
+					</a>
+				{:else if hero.description}
+					<div class={home ? 'mt-3 max-w-[68rem] border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
+						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" balance={!home} class={home ? 'text-[clamp(0.9375rem,2.2cqw,1.5rem)] md:text-[clamp(0.9375rem,2.2cqw,1.5rem)]' : 'max-w-3xl'}>
+							{#if hero.lead}
+								<strong class="mb-2 block font-bold">{hero.lead}</strong>
+							{/if}
+							{hero.description}
+							{#if hero.wordmark}
+								<span class="mt-2 block">
+									{hero.wordmark.intro}
+									<span class="inline-block whitespace-nowrap"><TuxedoWordmark name={hero.wordmark.name} />.</span>
+								</span>
+							{/if}
+						</Heading>
 					</div>
 				{/if}
 			</div>
@@ -264,7 +338,8 @@
 	</div>
 
 	<div class={cn('shrink-0 px-container md:px-28', home || tuxedo ? 'mt-3 md:mt-5' : 'mt-10 mb-12 md:mt-14')}>
-		<div class="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+		<div class={cn('relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between', home && card && 'md:hidden')}>
+			{#if !home || !card}
 			<div class={cn('flex flex-col items-start', home && 'w-full max-w-3xl')}>
 			<a
 				href={hero.cta.href}
@@ -286,6 +361,7 @@
 				/>
 			</a>
 			</div>
+			{/if}
 			<div style={line(contentStart + 1)} class={cn('flex w-full items-center justify-between gap-3 md:w-auto md:justify-start', home && 'md:absolute md:top-6 md:right-0')}>
 				<a
 					href={prevPage.href}
@@ -333,3 +409,51 @@
 	</div>
 </Section>
 </div>
+
+<style>
+	.tuxedo-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: min(100%, 36rem);
+		gap: clamp(8px, 2cqw, 24px);
+		margin-top: 0.55rem;
+		padding: clamp(9px, 1.2cqw, 14px) clamp(10px, 1.6cqw, 20px);
+		border: 1px solid #ffffffa6;
+		border-radius: 0.6rem;
+		background: linear-gradient(var(--color-brand), var(--color-brand)) right center / 0% 100% no-repeat #0006;
+		font-size: clamp(12px, 2.3cqw, 15px);
+		font-weight: 600;
+		line-height: 1.15;
+		transition: background-size 420ms cubic-bezier(.22,1,.36,1), border-color 200ms, color 150ms 35ms;
+	}
+	.tuxedo-link img {
+		min-width: 0;
+		width: min(59%, 19.5rem);
+		transition: filter 150ms 120ms;
+	}
+	.tuxedo-arrow {
+		display: grid;
+		place-items: center;
+		width: clamp(32px, 6cqw, 46px);
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: var(--color-brand);
+		color: var(--color-ink);
+		transition: transform 300ms, background 180ms, color 180ms;
+	}
+	.tuxedo-link:is(:hover, :focus-visible) {
+		background-size: 100% 100%;
+		border-color: var(--color-brand);
+		color: var(--color-ink);
+	}
+	.tuxedo-link:is(:hover, :focus-visible) img { filter: brightness(0); }
+	.tuxedo-link:is(:hover, :focus-visible) .tuxedo-arrow {
+		background: var(--color-ink);
+		color: var(--color-brand);
+		transform: rotate(-45deg) scale(1.08);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.tuxedo-link, .tuxedo-link img, .tuxedo-arrow { transition: none; }
+	}
+</style>
