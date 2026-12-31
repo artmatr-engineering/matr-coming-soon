@@ -67,8 +67,10 @@ export function calculatePriceCents(
 		lowerBound = zone.upToSqIn;
 	}
 
-	const centsExact = Math.round(price * 100 + (cfg.rounding === 'cent' ? 1e-8 : 0));
-	const priceCents = cfg.rounding === 'cent' ? centsExact : Math.ceil(centsExact / 100) * 100;
+	// Ignore floating-point noise at whole dollars. Oil Edition rounds to cents first.
+	const priceCents = cfg.rounding === 'dollar'
+		? Math.ceil(price - 1e-10) * 100
+		: Math.ceil(Math.round(price * 100) / 100) * 100;
 
 	return { billableWidthIn: w, billableHeightIn: h, sqIn, priceCents };
 }

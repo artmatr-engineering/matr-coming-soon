@@ -97,9 +97,9 @@ describe('CartStore.subtotalCents', () => {
 		store.add(makeInput(size));
 		store.add(makeInput({ ...size, product: 'tuxedo-original', optionIds: ['varnish'] }));
 		expect(store.items.map(item => item.product)).toEqual(['oil-edition', 'tuxedo-original']);
-		expect(store.subtotalCents).toBe(10600 + 36300);
+		expect(store.subtotalCents).toBe(10600 + 32700);
 		store.updateQuantity(store.items[1].id, 2);
-		expect(store.subtotalCents).toBe(10600 + 2 * 36300);
+		expect(store.subtotalCents).toBe(10600 + 2 * 32700);
 	});
 
 	it('sums unit price times quantity across items', () => {

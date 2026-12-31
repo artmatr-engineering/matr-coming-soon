@@ -46,12 +46,13 @@
     },
     "lead": "A new way for artists to create.",
     "description": "Our signature process introduces a rich, dimensional texture that gives your work the physical presence of a painting.",
-    "cta": { "label": "Order Yours Now.", "href": "#order" }
+    "cta": { "label": "Order Yours Now", "href": "#order" }
   },
   "studio": {
-    "headline": "The Old Masters had entire workshops behind them.\nNow you have us.",
+    "headline": "Studio Plus",
     "background": { "image": "/images/hero/studio.webp" },
-    "description": "",
+    "lead": "The old masters had entire workshops behind them.",
+    "description": "Now you have us.",
     "cta": {
       "label": "Discuss a Studio+ project",
       "href": "/contact?type=studio#contact"

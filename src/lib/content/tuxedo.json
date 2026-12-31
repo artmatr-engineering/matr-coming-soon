@@ -72,7 +72,12 @@
       }
     ]
   },
-  "rate": "Texture is included. The first 400 square inches are $1 each, then 75¢ per additional square inch. Varnish is optional.",
+  "sampleSizes": [
+    { "widthIn": 12, "heightIn": 12 },
+    { "widthIn": 16, "heightIn": 20 },
+    { "widthIn": 24, "heightIn": 24 }
+  ],
+  "rate": "Texture is included. The first 100 square inches cost $1 each, the next 200 cost 85¢ each, and each additional square inch costs 70¢. We round each artwork’s price up to the nearest dollar. Varnish is optional.",
   "minimum": "Choose an area of at least 100 square inches (645.16 cm²).",
   "maximum": "Each side can be up to 48 inches (121.92 cm).",
   "aspect": "Your image and selected size have different proportions. Adjust the dimensions or choose another file to keep the full composition.",

@@ -300,8 +300,6 @@
 							<span
 								class={cn(
 									'block w-fit',
-									studio && i === 0 && 'mb-3 text-[clamp(1.3rem,3.4cqw,2.875rem)] leading-[1.12] font-medium tracking-tight text-balance',
-									studio && i === 1 && 'text-[min(12.5cqw,8rem)] leading-none tracking-tighter',
 									home && i === 0 && 'text-[0.91em] tracking-tighter',
 									home && i === 1 && 'pt-[0.08em] text-[1.34em] tracking-tighter',
 									home && 'leading-none'
@@ -360,10 +358,15 @@
 				{:else if hero.description}
 					<div class={home ? 'mt-3 max-w-[68rem] border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
 						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" balance={!home} class={home ? 'text-[clamp(0.9375rem,2.2cqw,1.5rem)] md:text-[clamp(0.9375rem,2.2cqw,1.5rem)]' : 'max-w-3xl'}>
-							{#if hero.lead}
-								<strong class="mb-2 block font-bold">{hero.lead}</strong>
+							{#if studio}
+								<span class="block">{hero.lead}</span>
+								<strong class="block font-bold">{hero.description}</strong>
+							{:else}
+								{#if hero.lead}
+									<strong class="mb-2 block font-bold">{hero.lead}</strong>
+								{/if}
+								{hero.description}
 							{/if}
-							{hero.description}
 							{#if hero.wordmark}
 								<span class="mt-2 block">
 									{hero.wordmark.intro}

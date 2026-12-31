@@ -16,7 +16,8 @@
 		onpick: (widthIn: number, heightIn: number) => void;
 	} = $props();
 
-	const { heading, hint, note, pickAriaTemplate, sizes } = orderContent.samples;
+	const { heading, hint, note, pickAriaTemplate } = orderContent.samples;
+	const sizes = $derived(isTuxedo ? tuxedo.sampleSizes : orderContent.samples.sizes);
 
 	const samples = $derived(sizes.map((s) => ({
 		...s,
@@ -24,8 +25,8 @@
 		priceCents: calculatePriceCents(s.widthIn, s.heightIn, isTuxedo ? tuxedoPricing : undefined).priceCents
 	})));
 
-	const maxWidthIn = Math.max(...sizes.map((s) => s.widthIn));
-	const maxHeightIn = Math.max(...sizes.map((s) => s.heightIn));
+	const maxWidthIn = $derived(Math.max(...sizes.map((s) => s.widthIn)));
+	const maxHeightIn = $derived(Math.max(...sizes.map((s) => s.heightIn)));
 
 	let compareAtCents = $state<Record<string, number>>({});
 

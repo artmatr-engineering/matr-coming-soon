@@ -9,7 +9,7 @@ export interface PricingConfig {
   minWidthIn: number;
   minHeightIn: number;
   minPrice: number;
-  rounding?: 'cent' | 'dollar';
+  rounding?: 'dollar' | 'cent-then-dollar';
   zones: PricingZone[];
 }
 
@@ -49,11 +49,12 @@ export const tuxedoPricing: PricingConfig = {
   minWidthIn: 0,
   minHeightIn: 0,
   minPrice: 0,
-  rounding: 'cent',
+  rounding: 'dollar',
   zones: [
     { upToSqIn: 0, ratePerSqIn: 0 },
-    { upToSqIn: 400, ratePerSqIn: 1 },
-    { upToSqIn: Infinity, ratePerSqIn: 0.75 },
+    { upToSqIn: 100, ratePerSqIn: 1 },
+    { upToSqIn: 300, ratePerSqIn: 0.85 },
+    { upToSqIn: Infinity, ratePerSqIn: 0.70 },
   ],
 };
 export const MAX_CART_ITEMS = 20;
