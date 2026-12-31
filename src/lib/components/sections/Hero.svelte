@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { dev } from '$app/environment';
-	import { heroPresentation } from '$lib/hero/presentation';
+	import { heroPresentation, homeConcept } from '$lib/hero/presentation';
+	import Logo from '$lib/components/ui/Logo.svelte';
+	const concept = $derived(homeConcept(page.url));
 	import Section from '$lib/components/ui/Section.svelte';
 	import Heading from '$lib/components/ui/Heading.svelte';
 	import TuxedoWordmark from '$lib/components/ui/TuxedoWordmark.svelte';
@@ -239,12 +241,53 @@
 		{/each}
 		</div>
 
-		{#if stage}
+		{#if concept}
+			{#if concept !== 'b2'}
+			<div class="relative hidden px-28 pb-10 text-white md:mb-auto md:block">
+				<a href={page.url.search} class="inline-flex items-center gap-[0.25em] text-[clamp(38px,4.2vw,68px)] leading-none font-bold tracking-tighter" aria-label="Matr Labs home">
+					<Logo class="h-[0.89em] w-auto" />
+					matr labs
+					<span class="ml-[0.35em] border-l border-white/65 pl-[0.85em] text-[0.39em] leading-[1.06] font-medium tracking-tight">Fine Art Printing<br />Reinvented</span>
+				</a>
+			</div>
+			{/if}
+			<div class="@container relative px-container text-white md:px-28">
+				<h1 class="pitch" class:direct={concept !== 'a'} style={line(1)}>
+					{#if concept === 'a'}
+						<span>What if you could turn your image into a</span>
+						<strong>richly textured oil painting</strong>
+						<span>as easily as ordering a print?</span>
+					{:else}
+						<strong>Your image.</strong>
+						<strong>A richly textured oil painting.</strong>
+						<span>As easy as ordering a print.</span>
+					{/if}
+				</h1>
+				{#if concept === 'b2'}
+					<p class="mt-6 mb-2 text-[clamp(16px,2cqw,22px)] font-medium tracking-tight md:mt-8">Announcing…</p>
+				{/if}
+				<a href={hero.cta.href} onclick={onCtaClick} class="tuxedo-link sales" class:stacked={concept === 'b2'} style={line(2)}>
+					{#if concept === 'b2'}
+						<img src="/images/logos/tuxedo-originals-stacked.png" width="1200" height="409" alt="Tuxedo Originals" />
+					{:else}
+						<img src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt="Tuxedo Originals" />
+					{/if}
+					<span class="flex shrink-0 items-center gap-2 md:gap-4">
+						<span class="max-[510px]:max-w-[6em] max-[510px]:text-center">Explore and Order</span>
+						<span class="tuxedo-arrow"><Icon name="arrow-right" class="size-5 md:size-6" /></span>
+					</span>
+				</a>
+			</div>
+		{:else if stage}
 			{@render stage()}
 		{:else}
 			<div class="@container relative px-container md:px-28">
 				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={home || !logos ? 'none' : 'tight'} tracking="tighter" tone="surface" class={home ? 'text-[min(12cqw,7.5svh_+_2.5vw,7.5rem)]' : undefined}>
-					{#if tuxedo && compact}
+					{#if tuxedo && compact && !(dev && page.url.searchParams.get('hero') === 'c')}
+						<span class="block w-[min(78cqw,60svh,34rem)]" style={line(1)}>
+							<img class="block w-full invert" src="/images/logos/tuxedo-originals-stacked.png" width="1200" height="409" alt={hero.headline} />
+						</span>
+					{:else if tuxedo && compact}
 						<span class="block max-w-[60rem]" style={line(1)}>
 							<img class="block w-full" src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt={hero.headline} />
 						</span>
@@ -257,6 +300,8 @@
 							<span
 								class={cn(
 									'block w-fit',
+									studio && i === 0 && 'mb-3 text-[clamp(1.3rem,3.4cqw,2.875rem)] leading-[1.12] font-medium tracking-tight text-balance',
+									studio && i === 1 && 'text-[min(12.5cqw,8rem)] leading-none tracking-tighter',
 									home && i === 0 && 'text-[0.91em] tracking-tighter',
 									home && i === 1 && 'pt-[0.08em] text-[1.34em] tracking-tighter',
 									home && 'leading-none'
@@ -411,6 +456,43 @@
 </div>
 
 <style>
+	.pitch {
+		font-size: min(4.6cqw, 4.7svh, 3rem);
+		font-weight: 500;
+		line-height: 1.12;
+		letter-spacing: -0.045em;
+		text-wrap: balance;
+	}
+	.pitch strong {
+		display: block;
+		margin: 0.1em 0;
+		font-size: min(8.6cqw, 10svh, 7rem);
+		font-weight: 700;
+		letter-spacing: -0.065em;
+		line-height: 1;
+	}
+	.pitch.direct strong { font-size: min(7.9cqw, 9svh, 6.5rem); margin: 0; }
+	.pitch.direct span { display: block; margin-top: 0.4em; }
+	@media (max-width: 767px) {
+		.pitch { font-size: clamp(20px, 6cqw, 32px); }
+		.pitch strong, .pitch.direct strong { font-size: min(12cqw, 7svh, 64px); }
+		.pitch strong { margin: 0.2em 0; }
+	}
+	.tuxedo-link.sales {
+		margin-top: clamp(20px, 4svh, 42px);
+		border-color: transparent;
+		background: linear-gradient(white, white) right center / 0% 100% no-repeat var(--color-brand);
+		color: var(--color-ink);
+	}
+	.sales img { filter: brightness(0); }
+	.tuxedo-link.sales.stacked {
+		margin-top: 0;
+		width: min(100%, 27rem);
+		padding: 1rem 1.25rem;
+	}
+	.tuxedo-link.stacked img { width: min(48%, 10.25rem); }
+	.sales .tuxedo-arrow { background: var(--color-ink); color: var(--color-brand); }
+	.tuxedo-link.sales:is(:hover, :focus-visible) { background-size: 100% 100%; border-color: white; }
 	.tuxedo-link {
 		display: flex;
 		align-items: center;

@@ -29,7 +29,8 @@
       "/images/hero/carousel_9.webp",
       "/images/hero/carousel_10.webp"
     ],
-    "description": "We print your digital image using real oil paint on Belgian linen. Choose a size, see your price and upload your file.",
+    "lead": "An affordable introduction to printing in oil.",
+    "description": "We print your digital image in a single, smooth layer of real oil paint on Belgian linen. Starting at $59.",
     "cta": {
       "label": "Let’s get started",
       "href": "#order"
@@ -45,12 +46,12 @@
     },
     "lead": "A new way for artists to create.",
     "description": "Our signature process introduces a rich, dimensional texture that gives your work the physical presence of a painting.",
-    "cta": { "label": "See sizes & pricing", "href": "#order" }
+    "cta": { "label": "Order Yours Now.", "href": "#order" }
   },
   "studio": {
-    "headline": "The\nStudio.",
+    "headline": "The Old Masters had entire workshops behind them.\nNow you have us.",
     "background": { "image": "/images/hero/studio.webp" },
-    "description": "Studio+ is a premium collaboration with our team. Together we shape your print’s surface, from delicate raised lines to thick impasto. We can test substrates, formulate inks and mediums, and explore experimental tools. We’ll recommend options and agree on pricing with you.",
+    "description": "",
     "cta": {
       "label": "Discuss a Studio+ project",
       "href": "/contact?type=studio#contact"

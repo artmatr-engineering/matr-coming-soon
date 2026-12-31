@@ -11,6 +11,9 @@
 	import { tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { homeConcept } from '$lib/hero/presentation';
+	const concept = $derived(homeConcept(page.url));
+	const largeLogo = $derived(concept === 'a' || concept === 'b');
 	import { smoothScrollIfSamePage } from '$lib/scroll';
 
 	let { formToken }: { formToken: string } = $props();
@@ -106,7 +109,7 @@
 		<div class="relative flex h-16 items-center justify-between">
 			<a
 				href="/"
-				class={cn('flex items-end gap-2.5 transition-colors duration-300', inkClass, open && 'max-md:text-ink')}
+				class={cn('flex items-end gap-2.5 transition-colors duration-300', inkClass, open && 'max-md:text-ink', largeLogo && overDark && 'md:invisible')}
 				aria-label="matr labs, home"
 				onclick={(e) => navigate(e, '/')}
 			>
@@ -114,6 +117,9 @@
 				<Heading tag="span" size="lg" weight="bold" leading="none" tracking="tighter" balance={false} class="whitespace-nowrap"
 					>matr labs</Heading
 				>
+				{#if largeLogo && overDark}
+					<span class="border-l border-current/60 pl-2 text-[clamp(10px,3vw,14px)] leading-[1.05] font-medium tracking-tight md:hidden">Fine Art Printing<br />Reinvented</span>
+				{/if}
 			</a>
 
 			<nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-4 md:flex lg:gap-8">
