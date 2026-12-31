@@ -101,5 +101,5 @@
 		{/each}
 	</div>
 
-	<Heading level={6} tag="p" tone="muted" class="mt-2">{isTuxedo ? tuxedo.rate : note}</Heading>
+	
 </div>

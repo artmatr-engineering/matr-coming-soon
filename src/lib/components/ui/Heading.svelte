@@ -1,11 +1,27 @@
 <script lang="ts" module>
 	export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-	export type HeadingTag = `h${HeadingLevel}` | 'p' | 'span' | 'div';
-	export type HeadingSize = 'xs' | 'sm' | 'base' | 'md' | 'lg' | 'xl' | '2xl' | 'hero' | 'statement' | 'display';
+	export type HeadingTag = `h${HeadingLevel}` | 'p' | 'span' | 'strong' | 'div';
+	export type HeadingSize =
+		| '2xs'
+		| 'nav'
+		| 'xs'
+		| 'sm'
+		| 'base'
+		| 'md'
+		| 'lg'
+		| 'xl'
+		| '2xl'
+		| 'hero'
+		| 'statement'
+		| 'display'
+		| 'lead'
+		| 'pitch'
+		| 'lockup'
+		| 'lockup-tag';
 	export type HeadingWeight = 'normal' | 'medium' | 'semibold' | 'bold';
 	export type HeadingLeading = 'none' | 'tighter' | 'tight' | 'snug' | 'normal' | 'relaxed';
 	export type HeadingTracking = 'tighter' | 'tight' | 'normal' | 'wide' | 'widest';
-	export type HeadingTone = 'ink' | 'muted' | 'brand' | 'surface';
+	export type HeadingTone = 'ink' | 'muted' | 'faint' | 'brand' | 'surface' | 'danger';
 </script>
 
 <script lang="ts">
@@ -78,6 +94,8 @@
 	const resolvedLeading = $derived(leading ?? (resolvedSize === '2xl' ? 'tighter' : 'tight'));
 
 	const sizes: Record<HeadingSize, string> = {
+		'2xs': 'text-2xs',
+		nav: 'text-nav',
 		xs: 'text-xs',
 		sm: 'text-sm',
 		base: 'text-base',
@@ -87,10 +105,16 @@
 		'2xl': 'text-2xl',
 		hero: 'text-hero',
 		statement: 'text-statement',
-		display: 'text-display'
+		display: 'text-display',
+		lead: 'text-lead',
+		pitch: 'text-pitch',
+		lockup: 'text-lockup',
+		'lockup-tag': 'text-lockup-tag'
 	};
 
 	const mdSizes: Record<HeadingSize, string> = {
+		'2xs': 'md:text-2xs',
+		nav: 'md:text-nav',
 		xs: 'md:text-xs',
 		sm: 'md:text-sm',
 		base: 'md:text-base',
@@ -100,7 +124,11 @@
 		'2xl': 'md:text-2xl',
 		hero: 'md:text-hero',
 		statement: 'md:text-statement',
-		display: 'md:text-display'
+		display: 'md:text-display',
+		lead: 'md:text-lead',
+		pitch: 'md:text-pitch',
+		lockup: 'md:text-lockup',
+		'lockup-tag': 'md:text-lockup-tag'
 	};
 
 	const weights: Record<HeadingWeight, string> = {
@@ -138,8 +166,10 @@
 	const tones: Record<HeadingTone, string> = {
 		ink: 'text-ink',
 		muted: 'text-ink-muted',
+		faint: 'text-ink-faint',
 		brand: 'text-brand',
-		surface: 'text-surface'
+		surface: 'text-surface',
+		danger: 'text-danger'
 	};
 </script>
 

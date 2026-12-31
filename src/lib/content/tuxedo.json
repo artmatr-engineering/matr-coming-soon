@@ -77,9 +77,29 @@
     { "widthIn": 16, "heightIn": 20 },
     { "widthIn": 24, "heightIn": 24 }
   ],
-  "rate": "Texture is included. The first 100 square inches cost $1 each, the next 200 cost 85¢ each, and each additional square inch costs 70¢. We round each artwork’s price up to the nearest dollar. Varnish is optional.",
-  "minimum": "Choose an area of at least 100 square inches (645.16 cm²).",
-  "maximum": "Each side can be up to 48 inches (121.92 cm).",
+  "priceTable": {
+    "heading": "How does pricing work?",
+    "areaLabel": "Area",
+    "priceLabel": "Price",
+    "firstArea": "Up to {area} square inches",
+    "nextArea": "Next {area} square inches",
+    "restArea": "Above {area} square inches",
+    "flatPrice": "{price} flat",
+    "ratePrice": "{price} per sq in",
+    "note": "We round each artwork’s price up to the nearest dollar. "
+  },
+  "sizeRange": {
+    "in": "Each side can be 6 to 48 inches.",
+    "cm": "Each side can be 15.24 to 121.92 centimeters."
+  },
+  "minimum": {
+    "in": "6 inches is the smallest side we can print.",
+    "cm": "15.24 centimeters is the smallest side we can print."
+  },
+  "maximum": {
+    "in": "48 inches is the largest side we can print.",
+    "cm": "121.92 centimeters is the largest side we can print."
+  },
   "aspect": "Your image and selected size have different proportions. Adjust the dimensions or choose another file to keep the full composition.",
   "lowResolution": "This image is below 150 pixels per inch at the selected size.",
   "localFile": "Your file stays on this computer during local testing.",

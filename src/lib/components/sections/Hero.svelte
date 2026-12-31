@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { dev } from '$app/environment';
 	import { heroPresentation, homeConcept } from '$lib/hero/presentation';
-	import Logo from '$lib/components/ui/Logo.svelte';
+	import BrandLockup from '$lib/components/ui/BrandLockup.svelte';
 	const concept = $derived(homeConcept(page.url));
 	import Section from '$lib/components/ui/Section.svelte';
 	import Heading from '$lib/components/ui/Heading.svelte';
@@ -111,12 +111,12 @@
 	>
 		<span
 			style={`view-transition-name: hero-${direction};`}
-			class="flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink shadow-xl transition-colors duration-300 group-hover:bg-brand md:h-16 md:w-16"
+			class="flex h-12 w-12 items-center justify-center rounded-full text-surface transition-colors duration-300 group-hover:bg-surface group-hover:text-ink group-focus-visible:bg-surface group-focus-visible:text-ink md:h-16 md:w-16"
 		>
 			<Icon
 				name="arrow-right"
 				class={cn(
-					'h-5 w-5 transition-transform duration-300 ease-out md:h-6 md:w-6',
+					'h-5 w-5 drop-shadow-md transition-transform duration-300 ease-out group-hover:drop-shadow-none md:h-6 md:w-6',
 					direction === 'prev' ? 'rotate-180 group-hover:-translate-x-1' : 'group-hover:translate-x-1'
 				)}
 			/>
@@ -244,27 +244,27 @@
 		{#if concept}
 			{#if concept !== 'b2'}
 			<div class="relative hidden px-28 pb-10 text-white md:mb-auto md:block">
-				<a href={page.url.search} class="inline-flex items-center gap-[0.25em] text-[clamp(38px,4.2vw,68px)] leading-none font-bold tracking-tighter" aria-label="Matr Labs home">
-					<Logo class="h-[0.89em] w-auto" />
-					matr labs
-					<span class="ml-[0.35em] border-l border-white/65 pl-[0.85em] text-[0.39em] leading-[1.06] font-medium tracking-tight">Fine Art Printing<br />Reinvented</span>
+				<a href={page.url.search} class="inline-flex" aria-label="Matr Labs home">
+					<BrandLockup tag="span" />
 				</a>
 			</div>
 			{/if}
 			<div class="@container relative px-container text-white md:px-28">
-				<h1 class="pitch" class:direct={concept !== 'a'} style={line(1)}>
-					{#if concept === 'a'}
-						<span>What if you could turn your image into a</span>
-						<strong>richly textured oil painting</strong>
-						<span>as easily as ordering a print?</span>
-					{:else}
-						<strong>Your image.</strong>
-						<strong>A richly textured oil painting.</strong>
-						<span>As easy as ordering a print.</span>
-					{/if}
-				</h1>
+				<div style={line(1)}>
+					<Heading level={1} size="lead" weight="medium">
+						{#if concept === 'a'}
+							What if you could turn your image into a
+							<Heading level={1} tag="strong" size="pitch" leading="tighter" tracking="tighter" class="my-[0.2em] block md:my-[0.1em]">richly textured oil painting</Heading>
+							as easily as ordering a print?
+						{:else}
+							<Heading level={1} tag="strong" size="pitch" leading="tighter" tracking="tighter" class="block">Your image.</Heading>
+							<Heading level={1} tag="strong" size="pitch" leading="tighter" tracking="tighter" class="block">A richly textured oil painting.</Heading>
+							<Heading level={1} tag="span" size="lead" weight="medium" class="mt-[0.4em] block">As easy as ordering a print.</Heading>
+						{/if}
+					</Heading>
+				</div>
 				{#if concept === 'b2'}
-					<p class="mt-6 mb-2 text-[clamp(16px,2cqw,22px)] font-medium tracking-tight md:mt-8">Announcing…</p>
+					<Heading level={4} tag="p" weight="medium" class="mt-6 mb-2 md:mt-8">Announcing</Heading>
 				{/if}
 				<a href={hero.cta.href} onclick={onCtaClick} class="tuxedo-link sales" class:stacked={concept === 'b2'} style={line(2)}>
 					{#if concept === 'b2'}
@@ -273,7 +273,7 @@
 						<img src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt="Tuxedo Originals" />
 					{/if}
 					<span class="flex shrink-0 items-center gap-2 md:gap-4">
-						<span class="max-[510px]:max-w-[6em] max-[510px]:text-center">Explore and Order</span>
+						<Heading level={6} tag="span" size="xs" sizeMd="sm" tracking="normal" align="center" balance={false} class="max-[510px]:max-w-[6em]">Explore and Order</Heading>
 						<span class="tuxedo-arrow"><Icon name="arrow-right" class="size-5 md:size-6" /></span>
 					</span>
 				</a>
@@ -282,7 +282,7 @@
 			{@render stage()}
 		{:else}
 			<div class="@container relative px-container md:px-28">
-				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={home || !logos ? 'none' : 'tight'} tracking="tighter" tone="surface" class={home ? 'text-[min(12cqw,7.5svh_+_2.5vw,7.5rem)]' : undefined}>
+				<Heading level={1} size={logos ? 'statement' : 'hero'} leading={home || !logos ? 'none' : 'tight'} tracking="tighter" tone="surface">
 					{#if tuxedo && compact && !(dev && page.url.searchParams.get('hero') === 'c')}
 						<span class="block w-[min(78cqw,60svh,34rem)]" style={line(1)}>
 							<img class="block w-full invert" src="/images/logos/tuxedo-originals-stacked.png" width="1200" height="409" alt={hero.headline} />
@@ -297,29 +297,27 @@
 						</span>
 					{:else}
 						{#each headlineLines as text, i (i)}
-							<span
-								class={cn(
-									'block w-fit',
-									home && i === 0 && 'text-[0.91em] tracking-tighter',
-									home && i === 1 && 'pt-[0.08em] text-[1.34em] tracking-tighter',
-									home && 'leading-none'
-								)}
-								style={line(i + 1)}
-							>{text}</span>
+							<span class="block w-fit" style={line(i + 1)}>
+								{#if home && i === 1}
+									<Heading level={1} tag="span" size="hero" leading="none" tracking="tighter" class="block pt-[0.08em]">{text}</Heading>
+								{:else}
+									{text}
+								{/if}
+							</span>
 						{/each}
 					{/if}
 				</Heading>
 				{#if home && compact}
 					<div class="mt-4 max-w-[68rem] border-t border-white/75 pt-3 text-white md:mt-5 md:pt-4" style={line(contentStart + 2)}>
-						<p class="text-[14px] leading-snug font-medium md:text-[18px]">Introducing:</p>
+						<Heading level={5} tag="p" size="sm" sizeMd="md" weight="medium" leading="snug">Introducing:</Heading>
 						<a href={hero.cta.href} onclick={onCtaClick} class="tuxedo-link">
 							<img src="/images/logos/tuxedo-originals-modern.png" width="3780" height="440" alt="Tuxedo Originals" />
 							<span class="flex shrink-0 items-center gap-2 md:gap-4">
-								<span class="max-[510px]:max-w-[6em] max-[510px]:text-center">Explore and Order</span>
+								<Heading level={6} tag="span" size="xs" sizeMd="sm" tracking="normal" align="center" balance={false} class="max-[510px]:max-w-[6em]">Explore and Order</Heading>
 								<span class="tuxedo-arrow"><Icon name="arrow-right" class="size-5 md:size-6" /></span>
 							</span>
 						</a>
-						<p class="mt-3 max-w-[68rem] text-[clamp(0.9375rem,2.1cqw,1.5rem)] leading-snug font-medium tracking-normal md:mt-4">{hero.description}</p>
+						<Heading level={4} tag="p" size="base" sizeMd="lg" weight="medium" leading="snug" tracking="normal" balance={false} class="mt-3 max-w-[68rem] md:mt-4">{hero.description}</Heading>
 					</div>
 				{:else if home && card && hero.wordmark}
 					{@const modern = dev && page.url.searchParams.get('wordmark') === 'card-modern'}
@@ -331,9 +329,9 @@
 						aria-label={cardName + ' — Explore and order'}
 						class="group mt-5 block max-w-[68rem] rounded-xl border border-white/55 bg-black/40 px-4 py-4 text-white backdrop-blur-sm transition-colors hover:border-brand hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand md:mt-7 md:px-6 md:py-5"
 					>
-						<span class="block text-[clamp(0.9375rem,2.1cqw,1.5rem)] leading-snug font-medium tracking-normal">{hero.description}</span>
+						<Heading level={4} tag="span" size="base" sizeMd="lg" weight="medium" leading="snug" tracking="normal" balance={false} class="block">{hero.description}</Heading>
 						<span class="mt-4 flex h-px items-center before:h-px before:flex-1 before:bg-white/30 after:h-px after:flex-1 after:bg-white/30 md:mt-5">
-							<span class="px-3 text-[15px] leading-none font-medium tracking-normal md:px-4 md:text-[18px]">Introducing…</span>
+							<Heading level={5} tag="span" size="sm" sizeMd="md" weight="medium" leading="none" tracking="normal" class="px-3 md:px-4">Introducing…</Heading>
 						</span>
 						<span class="flex items-center justify-between gap-2 pt-4 md:pt-5">
 							{#if modern}
@@ -346,9 +344,9 @@
 							{:else}
 								<img src="/images/logos/tuxedo-original-gill.png" width="2911" height="376" alt={hero.wordmark.name} class="w-[55%] max-w-[21rem] min-w-0" />
 							{/if}
-							<span class="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-normal md:gap-4 md:text-md">
-								<span class="max-[480px]:hidden">Explore &amp; order</span>
-								<span class="min-[481px]:hidden">Order</span>
+							<span class="flex shrink-0 items-center gap-2 md:gap-4">
+								<Heading level={5} tag="span" size="sm" sizeMd="md" tracking="normal" class="max-[480px]:hidden">Explore &amp; order</Heading>
+								<Heading level={5} tag="span" size="sm" sizeMd="md" tracking="normal" class="min-[481px]:hidden">Order</Heading>
 								<span class="grid size-9 place-items-center rounded-full bg-brand text-ink md:size-12">
 									<Icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-0.5" />
 								</span>
@@ -357,16 +355,11 @@
 					</a>
 				{:else if hero.description}
 					<div class={home ? 'mt-3 max-w-[68rem] border-t border-surface pt-3 md:mt-5 md:pt-5' : 'mt-6'} style={line(contentStart + 2)}>
-						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight="medium" leading="snug" tone="surface" balance={!home} class={home ? 'text-[clamp(0.9375rem,2.2cqw,1.5rem)] md:text-[clamp(0.9375rem,2.2cqw,1.5rem)]' : 'max-w-3xl'}>
-							{#if studio}
-								<span class="block">{hero.lead}</span>
-								<strong class="block font-bold">{hero.description}</strong>
-							{:else}
-								{#if hero.lead}
-									<strong class="mb-2 block font-bold">{hero.lead}</strong>
-								{/if}
-								{hero.description}
-							{/if}
+						{#if hero.lead}
+							<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight={studio ? 'medium' : 'bold'} leading="snug" tone="surface" balance={!home} class={cn(!home && 'max-w-3xl', !studio && 'mb-2')}>{hero.lead}</Heading>
+						{/if}
+						<Heading level={4} tag="p" size={studio || home || tuxedo ? 'base' : 'md'} sizeMd="lg" weight={studio ? 'bold' : 'medium'} leading="snug" tone="surface" balance={!home} class={home ? undefined : 'max-w-3xl'}>
+							{hero.description}
 							{#if hero.wordmark}
 								<span class="mt-2 block">
 									{hero.wordmark.intro}
@@ -417,7 +410,7 @@
 					onclick={() => trackEvent('hero_pager_click', { direction: 'prev', to: prevPage.href })}
 					class="flex min-w-0 items-center gap-2 md:hidden"
 				>
-					<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-xl transition-colors duration-300 active:bg-brand">
+					<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-surface transition-colors duration-300 active:bg-surface active:text-ink">
 						<Icon name="arrow-right" class="h-5 w-5 rotate-180" />
 					</span>
 					<Heading level={6} tag="span" tone="surface" weight="semibold" balance={false} class="truncate">{prevPage.shortLabel ?? prevPage.label}</Heading>
@@ -430,7 +423,7 @@
 					class="flex min-w-0 items-center justify-end gap-2 md:hidden"
 				>
 					<Heading level={6} tag="span" tone="surface" weight="semibold" balance={false} class="truncate">{nextPage.shortLabel ?? nextPage.label}</Heading>
-					<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-xl transition-colors duration-300 active:bg-brand">
+					<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-surface transition-colors duration-300 active:bg-surface active:text-ink">
 						<Icon name="arrow-right" class="h-5 w-5" />
 					</span>
 				</a>
@@ -459,28 +452,6 @@
 </div>
 
 <style>
-	.pitch {
-		font-size: min(4.6cqw, 4.7svh, 3rem);
-		font-weight: 500;
-		line-height: 1.12;
-		letter-spacing: -0.045em;
-		text-wrap: balance;
-	}
-	.pitch strong {
-		display: block;
-		margin: 0.1em 0;
-		font-size: min(8.6cqw, 10svh, 7rem);
-		font-weight: 700;
-		letter-spacing: -0.065em;
-		line-height: 1;
-	}
-	.pitch.direct strong { font-size: min(7.9cqw, 9svh, 6.5rem); margin: 0; }
-	.pitch.direct span { display: block; margin-top: 0.4em; }
-	@media (max-width: 767px) {
-		.pitch { font-size: clamp(20px, 6cqw, 32px); }
-		.pitch strong, .pitch.direct strong { font-size: min(12cqw, 7svh, 64px); }
-		.pitch strong { margin: 0.2em 0; }
-	}
 	.tuxedo-link.sales {
 		margin-top: clamp(20px, 4svh, 42px);
 		border-color: transparent;
@@ -507,9 +478,6 @@
 		border: 1px solid #ffffffa6;
 		border-radius: 0.6rem;
 		background: linear-gradient(var(--color-brand), var(--color-brand)) right center / 0% 100% no-repeat #0006;
-		font-size: clamp(12px, 2.3cqw, 15px);
-		font-weight: 600;
-		line-height: 1.15;
 		transition: background-size 420ms cubic-bezier(.22,1,.36,1), border-color 200ms, color 150ms 35ms;
 	}
 	.tuxedo-link img {

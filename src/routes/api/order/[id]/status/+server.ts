@@ -1,5 +1,4 @@
-import { dev } from '$app/environment';
-import { localOrder } from '$lib/server/local-checkout';
+import { localCheckout, localOrder } from '$lib/server/local-checkout';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { getSupabaseAdmin, PRINT_ORDERS_TABLE } from '$lib/server/supabase';
 import { isValidOrderId } from '$lib/server/order-id';
@@ -9,7 +8,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 		return json({ status: null }, { status: 400 });
 	}
 
-	if (dev) return json({ status: localOrder(url, params.id).status }, { headers: { 'Cache-Control': 'no-store' } });
+	if (localCheckout) return json({ status: localOrder(url, params.id).status }, { headers: { 'Cache-Control': 'no-store' } });
 
 	const supabase = getSupabaseAdmin();
 	const { data, error } = await supabase

@@ -1,5 +1,5 @@
 import { env } from "$env/dynamic/private";
-import { formatPrice } from "$lib/pricing/calculate";
+import { formatPrice, roundSize } from "$lib/pricing/calculate";
 import { orderContent } from "$lib/content";
 import type { DiscountInfo } from "$lib/pricing/discount";
 import {
@@ -290,7 +290,7 @@ export async function createDraftOrder(
         value: item.projectName?.trim() || orderContent.form.untitledLabel,
       },
       ...(item.artworkUrl ? [{ key: "Artwork preview", value: item.artworkUrl }] : []),
-      { key: "Size", value: `${item.widthIn} x ${item.heightIn} in` },
+      { key: "Size", value: `${roundSize(item.widthIn)} x ${roundSize(item.heightIn)} in` },
       ...item.options
         .filter((o) => o.id !== STRETCH_SERVICE_OPTION_ID)
         .map((o) => ({ key: o.label, value: formatPrice(o.priceDeltaCents) })),
@@ -302,10 +302,12 @@ export async function createDraftOrder(
     ];
 
     return {
-      variantId: item.product === "tuxedo-original"
-        ? tuxedoVariantGid()
-        : await resolveTierVariant(
-        isStretched ? variants.stretched : variants.rolled,
+      variantId: await resolveTierVariant(
+        item.product === "tuxedo-original"
+          ? tuxedoVariantGid()
+          : isStretched
+            ? variants.stretched
+            : variants.rolled,
         weightLb,
       ),
       quantity: item.quantity,
@@ -321,7 +323,7 @@ export async function createDraftOrder(
     args.note ??
     args.items
       .map((item) => {
-        const base = `${productNames[item.product]} - ${item.widthIn} x ${item.heightIn} in, Qty: ${item.quantity}`;
+        const base = `${productNames[item.product]} - ${roundSize(item.widthIn)} x ${roundSize(item.heightIn)} in, Qty: ${item.quantity}`;
         return item.projectName ? `${base} - ${item.projectName}` : base;
       })
       .join("; ");

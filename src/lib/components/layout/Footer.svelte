@@ -161,7 +161,7 @@
 						<ArrowLink type="submit" label={newsletterContent.submitLabel} arrow={false} fill="surface" {loading} disabled={loading} class="mb-0.5" /></div>
 					</form>
 					{#if error}
-						<Heading level={6} class="mt-2 text-danger">{error}</Heading>
+						<Heading level={6} tone="danger" class="mt-2">{error}</Heading>
 					{/if}
 				{/if}
 			</div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { dev } from '$app/environment';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';
 	import tuxedo from '$lib/content/tuxedo.json';
@@ -15,12 +14,22 @@
 		addOnOptions,
 		STRETCH_SERVICE_OPTION_ID,
 		UNAVAILABLE_OPTION_IDS,
-		MAX_PRINT_SIDE_IN,
+		MAX_ITEM_QUANTITY,
+		TUXEDO_MIN_SIDE_IN,
 		tuxedoPricing,
 		MAX_ARTWORK_FILE_BYTES,
 		ACCEPTED_ARTWORK_TYPES
 	} from '$lib/pricing/config';
-	import { calculateOrderTotal, formatPrice, priceAddOnCents, toInches, tuxedoSizeError } from '$lib/pricing/calculate';
+	import {
+		calculateOrderTotal,
+		exceedsMaxSide,
+		fitToAspect,
+		formatPrice,
+		priceAddOnCents,
+		roundSize,
+		toInches,
+		tuxedoSizeError
+	} from '$lib/pricing/calculate';
 	import { cart } from '$lib/cart/cart.svelte';
 	import { pendingUploadProgress, submitCheckout } from '$lib/cart/checkout';
 	import { releaseArtworkUpload, startArtworkUpload, type ArtworkUpload } from '$lib/cart/artwork-upload.svelte';
@@ -57,11 +66,10 @@
 
 	function matchImage() {
 		if (!imageAspect || !activeSize) return;
-		const width = Math.min(MAX_PRINT_SIDE_IN, activeSize.widthIn, MAX_PRINT_SIDE_IN * imageAspect);
-		const height = width / imageAspect;
+		const fitted = fitToAspect(activeSize.widthIn, imageAspect, TUXEDO_MIN_SIDE_IN);
 		const factor = customUnit === 'cm' ? 2.54 : 1;
-		customWidth = String(+(width * factor).toFixed(6));
-		customHeight = String(+(height * factor).toFixed(6));
+		customWidth = String(roundSize(fitted.widthIn * factor));
+		customHeight = String(roundSize(fitted.heightIn * factor));
 		error = '';
 	}
 
@@ -84,15 +92,24 @@
 		return { widthIn: toInches(w, customUnit), heightIn: toInches(h, customUnit) };
 	});
 
-	const exceedsMaxSize = $derived(
-		activeSize
-			? activeSize.widthIn > MAX_PRINT_SIDE_IN || activeSize.heightIn > MAX_PRINT_SIDE_IN
-			: false
-	);
+	const sizeError = $derived.by(() => {
+		const entered = [customWidth, customHeight].filter((value) => String(value ?? '') !== '').map(Number);
+		if (entered.some((value) => !(value > 0))) return 'invalid';
+		if (entered.some((value) => exceedsMaxSide(toInches(value, customUnit), 0))) return 'maximum';
+		return isTuxedo && activeSize ? tuxedoSizeError(activeSize.widthIn, activeSize.heightIn) : null;
+	});
 
-	const sizeError = $derived(isTuxedo && activeSize
-		? tuxedoSizeError(activeSize.widthIn, activeSize.heightIn)
-		: null);
+	const sizeMessage = $derived.by(() => {
+		if (sizeError === 'invalid') return orderContent.form.errorSizePositive;
+		if (sizeError === 'maximum') return isTuxedo ? tuxedo.maximum[customUnit] : orderContent.form.errorMaxSize;
+		if (sizeError === 'minimum') return tuxedo.minimum[customUnit];
+		return '';
+	});
+
+	let editingSize = $state(false);
+	const showSizeMessage = $derived(!!sizeMessage && !(sizeError === 'minimum' && editingSize));
+
+	const orderQuantity = $derived(Math.min(MAX_ITEM_QUANTITY, Math.max(1, Math.round(Number(quantity)) || 1)));
 	const aspectMismatch = $derived(isTuxedo && imageAspect && activeSize &&
 		Math.abs(activeSize.widthIn / activeSize.heightIn / imageAspect - 1) > 0.005);
 	let imagePixels = $state<{ width: number; height: number } | null>(null);
@@ -101,12 +118,12 @@
 		 imagePixels.height < Math.round(activeSize.heightIn * 150)));
 
 	const total = $derived.by(() => {
-		if (!activeSize || exceedsMaxSize || sizeError) return null;
+		if (!activeSize || sizeError) return null;
 		return calculateOrderTotal(
 			activeSize.widthIn,
 			activeSize.heightIn,
 			selectedOptionIds,
-			Number(quantity) || 1,
+			orderQuantity,
 			isTuxedo ? tuxedoPricing : undefined
 		);
 	});
@@ -273,6 +290,7 @@
 		quantity = '1';
 		promoOptOut = false;
 		file = null;
+		imageAspect = null;
 		imagePixels = null;
 		upload = null;
 		previewUrl = null;
@@ -292,20 +310,12 @@
 			error = orderContent.form.errorFileRequired;
 			return false;
 		}
+		if (sizeError) {
+			error = sizeMessage;
+			return false;
+		}
 		if (!activeSize) {
 			error = orderContent.form.errorInvalidSize;
-			return false;
-		}
-		if (isTuxedo && aspectMismatch) {
-			error = tuxedo.aspect;
-			return false;
-		}
-		if (sizeError) {
-			error = sizeError === 'minimum' ? tuxedo.minimum : tuxedo.maximum;
-			return false;
-		}
-		if (exceedsMaxSize) {
-			error = orderContent.form.errorMaxSize;
 			return false;
 		}
 		if (selectedOptionIds.some((id) => UNAVAILABLE_OPTION_IDS.includes(id))) {
@@ -327,7 +337,7 @@
 			widthIn: activeSize.widthIn,
 			heightIn: activeSize.heightIn,
 			optionIds: selectedOptionIds,
-			quantity: Number(quantity) || 1,
+			quantity: orderQuantity,
 			fileName: file?.name ?? null,
 			previewUrl,
 			file,
@@ -345,7 +355,7 @@
 		trackEvent('add_to_cart', {
 			widthIn: activeSize.widthIn,
 			heightIn: activeSize.heightIn,
-			quantity: Number(quantity) || 1,
+			quantity: orderQuantity,
 			optionCount: selectedOptionIds.length,
 			totalCents: total?.totalPriceCents ?? null
 		});
@@ -390,7 +400,7 @@
 			<div class="relative aspect-square w-full overflow-hidden bg-fill-soft/60">
 				<button
 					type="button"
-					aria-label={isTuxedo ? 'Choose an image to preview' : orderContent.form.uploadLabel}
+					aria-label={orderContent.form.uploadLabel}
 					onclick={() => fileInput?.click()}
 					ondragover={(e) => {
 						e.preventDefault();
@@ -422,7 +432,7 @@
 							class="h-7 w-7 text-ink-faint transition-colors group-hover:text-brand"
 						/>
 						<Heading level={5} tag="span" weight="medium" tone="muted">
-							{isTuxedo ? 'Choose a file' : orderContent.form.uploadLabel}
+							{orderContent.form.uploadLabel}
 						</Heading>
 						<Heading level={6} tag="span" tone="muted">{orderContent.form.uploadHint}</Heading>
 					{/if}
@@ -446,22 +456,22 @@
 					<button
 						type="button"
 						onclick={removeFile}
-						class="shrink-0 text-xs font-medium text-ink-muted underline hover:text-ink"
+						class="shrink-0"
 					>
-						{orderContent.form.uploadRemoveLabel}
+						<Heading level={6} tag="span" weight="medium" tone="muted" underline class="hover:text-ink">{orderContent.form.uploadRemoveLabel}</Heading>
 					</button>
 				{/if}
 			</div>
 			{#if isTuxedo}
-				<Heading level={6} tag="p" tone="muted" class="mt-2">{dev ? tuxedo.localFile : tuxedo.previewNote}</Heading>
+				<Heading level={6} tag="p" tone="muted" class="mt-2">{page.data.localCheckout ? tuxedo.localFile : tuxedo.previewNote}</Heading>
 				<div aria-live="polite">
 					{#if aspectMismatch}
-						<p class="mt-2 text-sm text-danger">{tuxedo.aspect}</p>
-						<button type="button" onclick={matchImage} class="mt-2 text-sm font-semibold underline underline-offset-4">
-							Match size to image proportions
+						<Heading level={6} tag="p" tone="muted" class="mt-2">{tuxedo.aspect}</Heading>
+						<button type="button" onclick={matchImage} class="mt-2">
+							<Heading level={5} tag="span" underline>Match size to image proportions</Heading>
 						</button>
 					{/if}
-					{#if lowResolution}<p class="mt-2 text-sm text-danger">{tuxedo.lowResolution}</p>{/if}
+					{#if lowResolution}<Heading level={6} tag="p" tone="danger" class="mt-2">{tuxedo.lowResolution}</Heading>{/if}
 				</div>
 			{/if}
 			{#if upload}
@@ -474,13 +484,13 @@
 				</Heading>
 			{/if}
 			{#if fileError}
-				<Heading level={6} tag="p" class="mt-1 text-danger">{fileError}</Heading>
+				<Heading level={6} tag="p" tone="danger" class="mt-1">{fileError}</Heading>
 			{/if}
 		</div>
 
 		<div class="flex flex-col gap-6">
 			<Field
-				label={isTuxedo ? 'Artwork title' : orderContent.form.projectNameLabel}
+				label={orderContent.form.projectNameLabel}
 				placeholder={orderContent.form.projectNamePlaceholder}
 				required
 				bind:value={projectName}
@@ -520,25 +530,21 @@
 					</div>
 					{#if stretchUnavailable}
 						<Heading level={6} tag="p" tone="muted" class="mt-2">
-							{stretchNoteBefore}<a href={`mailto:${siteContent.email}`} class="underline hover:text-ink"
-								>{siteContent.email}</a
-							>{stretchNoteAfter}
+							{stretchNoteBefore}<a href={`mailto:${siteContent.email}`}><Heading level={6} tag="span" tone="muted" underline class="hover:text-ink">{siteContent.email}</Heading></a>{stretchNoteAfter}
 						</Heading>
 					{/if}
 				</Field>
-
 			{/if}
-			<div bind:this={sizeField}>
-			<Field label={orderContent.form.sizeLabel}>
+
+			<div bind:this={sizeField} onfocusin={() => (editingSize = true)} onfocusout={() => (editingSize = false)}>
+			<Field label={orderContent.form.sizeLabel} description="">
 				<SizeInput convertUnits={isTuxedo} bind:width={customWidth} bind:height={customHeight} bind:unit={customUnit} />
 
-				{#if exceedsMaxSize}
-					<Heading level={6} tag="p" class="mt-1.5 text-danger">
-						{isTuxedo ? tuxedo.maximum : orderContent.form.errorMaxSize}
-					</Heading>
-				{:else if isTuxedo}
-					<p class={cn('mt-2 text-sm', sizeError === 'minimum' ? 'text-danger' : 'text-ink-muted')} aria-live="polite">{tuxedo.minimum}</p>
-				{/if}
+				<div aria-live="polite">
+					{#if showSizeMessage}
+						<Heading level={6} tag="p" tone="danger" class="mt-1.5">{sizeMessage}</Heading>
+					{/if}
+				</div>
 			</Field>
 			</div>
 			<Field label={orderContent.form.optionsLabel} description={orderContent.form.optionsDescription}>
@@ -586,18 +592,17 @@
 
 		
 
-			{#if !isTuxedo}
 				<Field label={orderContent.form.quantityLabel}>
 					<input
 						type="number"
 						min="1"
+						max={MAX_ITEM_QUANTITY}
 						inputmode="numeric"
 						bind:value={quantity}
 						class="w-full border-b-2 border-ink bg-transparent px-0 py-2.5 text-base font-medium text-ink outline-none transition-colors [appearance:textfield] focus:border-brand [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
 					/>
 				</Field>
 
-			{/if}
 			<div class="border-t border-line pt-4" aria-live="polite">
 				<div class="flex items-center justify-between">
 					<Heading level={5} tag="span" tone="muted">{orderContent.form.totalLabel}</Heading>
@@ -625,12 +630,12 @@
 			</div>
 
 			{#if page.data.reviewPreview}
-				<Heading tag="p" size="sm" weight="medium" class="border-l-4 border-brand pl-3">Preview only. Files stay in your browser. You can try the cart, but checkout is disabled.</Heading>
-			{:else if dev}
-				<Heading tag="p" size="sm" weight="medium" class="border-l-4 border-brand pl-3">{tuxedo.notice}</Heading>
+				<Heading level={5} tag="p" size="sm" weight="medium" class="border-l-4 border-brand pl-3">Preview only. Files stay in your browser. You can try the cart, but checkout is disabled.</Heading>
+			{:else if page.data.localCheckout}
+				<Heading level={5} tag="p" size="sm" weight="medium" class="border-l-4 border-brand pl-3">{tuxedo.notice}</Heading>
 			{/if}
 			{#if error}
-				<Heading level={6} tag="p" class="text-danger">{error}</Heading>
+				<Heading level={6} tag="p" tone="danger">{error}</Heading>
 			{/if}
 
 			<div class="flex flex-col gap-3 sm:flex-row">
@@ -672,7 +677,7 @@
 					<input type="checkbox" bind:checked={promoOptOut} class="h-3.5 w-3.5 shrink-0 cursor-pointer accent-ink" />
 					<Heading level={6} tag="span" tone="muted">{orderContent.form.promoOptOutLabel}</Heading>
 				</label>
-				{#each (isTuxedo ? [] : orderContent.form.finePrint) as item (item.text)}
+				{#each orderContent.form.finePrint as item (item.text)}
 					<div class="flex items-center gap-2">
 						<Icon name={item.icon as IconName} class="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" />
 						<Heading level={6} tag="p" tone="muted">{item.text}</Heading>

@@ -7,9 +7,9 @@
 <footer class="border-t border-line bg-surface">
 	<Container width="full">
 		<div class="flex h-14 items-center justify-between gap-4">
-			<Heading tag="p" size="xs" tone="muted" balance={false}>Printed in oil at Matr Labs</Heading>
+			<Heading level={6} tag="p" size="xs" tone="muted" balance={false}>Printed in oil at Matr Labs</Heading>
 			<a href={siteContent.url} class="transition-opacity hover:opacity-70">
-				<Heading tag="span" size="xs" weight="semibold" balance={false}>matr.art</Heading>
+				<Heading level={6} tag="span" size="xs" weight="semibold" balance={false}>matr.art</Heading>
 			</a>
 		</div>
 	</Container>

@@ -1,6 +1,5 @@
-import { dev } from '$app/environment';
 import { isReviewPreview } from '$lib/server/preview';
-import { prepareLocalUpload, receiveLocalUpload, requireLocal } from '$lib/server/local-checkout';
+import { localCheckout, prepareLocalUpload, receiveLocalUpload, requireLocal } from '$lib/server/local-checkout';
 import crypto from 'node:crypto';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { createArtworkUploadUrl, isValidArtworkMeta } from '$lib/server/artwork';
@@ -52,7 +51,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		}
 	}
 
-	if (dev) {
+	if (localCheckout) {
 		requireLocal(url);
 		return json({ ok: true, uploads: fileMetas.map(prepareLocalUpload) });
 	}

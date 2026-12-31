@@ -1,6 +1,5 @@
-import { dev } from '$app/environment';
 import { isReviewPreview } from '$lib/server/preview';
-import { createLocalOrder, localDiscount, hasLocalUpload, requireLocal } from '$lib/server/local-checkout';
+import { localCheckout, createLocalOrder, localDiscount, hasLocalUpload, requireLocal } from '$lib/server/local-checkout';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import {
@@ -12,7 +11,7 @@ import {
 import crypto from 'node:crypto';
 import { artworkExists, isValidArtworkPath } from '$lib/server/artwork';
 import { verifySession, MIN_SUBMIT_MS } from '$lib/server/security';
-import { calculateOrderTotal, toInches, tuxedoSizeError, type OrderTotal } from '$lib/pricing/calculate';
+import { calculateOrderTotal, exceedsMaxSide, toInches, tuxedoSizeError, type OrderTotal } from '$lib/pricing/calculate';
 import {
 	type Product, isProduct, tuxedoPricing,
 	addOnOptions,
@@ -22,6 +21,7 @@ import {
 	UNAVAILABLE_OPTION_IDS
 } from '$lib/pricing/config';
 import { orderContent } from '$lib/content';
+import tuxedo from '$lib/content/tuxedo.json';
 import { createDraftOrder, lookupDiscountCode } from '$lib/server/shopify';
 import { computeDiscountCents } from '$lib/pricing/discount';
 
@@ -89,13 +89,13 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		const widthIn = toInches(rawWidth, rawUnit);
 		const heightIn = toInches(rawHeight, rawUnit);
 
-		if (widthIn > MAX_PRINT_SIDE_IN || heightIn > MAX_PRINT_SIDE_IN) {
+		if (exceedsMaxSide(widthIn, heightIn)) {
 			return fail(`${MAX_PRINT_SIDE_IN} in is the largest side we can print.`);
 		}
 
 		if (product === 'tuxedo-original') {
 			if (raw.rawUnit !== 'cm' && raw.rawUnit !== 'in') return fail('Invalid unit.');
-			if (tuxedoSizeError(widthIn, heightIn)) return fail('Choose at least 100 square inches for each Tuxedo Original.');
+			if (tuxedoSizeError(widthIn, heightIn)) return fail(tuxedo.minimum[rawUnit]);
 			if (optionIds.some(id => id !== 'varnish')) return fail('Invalid Tuxedo finish.');
 			if (quantity !== raw.quantity) return fail('Invalid quantity.');
 		}
@@ -124,7 +124,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		body.expectedTotalCents !== subtotal - discount;
 	const priceError = 'The price changed. Refresh your cart and reapply any discount before checking out.';
 
-	if (dev) {
+	if (localCheckout) {
 		requireLocal(url);
 		if (!validated.every(item => hasLocalUpload(item.artworkPath))) {
 			return fail('Test upload expired. Reload the page and try again.');

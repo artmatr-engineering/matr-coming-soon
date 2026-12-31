@@ -10,6 +10,7 @@
 	import tuxedo from '$lib/content/tuxedo.json';
 
 	import OrderForm from '$lib/components/sections/OrderForm.svelte';
+	import TuxedoPriceTable from '$lib/components/sections/TuxedoPriceTable.svelte';
 
 	let { data } = $props();
 	const { story } = tuxedo;
@@ -19,13 +20,13 @@
 
 <Section tone="surface">
 	<div class="max-w-[900px] space-y-5 md:space-y-7">
-		<Heading level={2} size="lg" sizeMd="xl" weight="medium" leading="snug">
+		<Heading level={2} >
 			{tuxedo.intro.opening}
 		</Heading>
-		<Heading tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" balance={false}>
+		<Heading level={4} tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" balance={false}>
 			{tuxedo.intro.body}
 		</Heading>
-		<Heading tag="p" size="md" sizeMd="lg" weight="medium" leading="snug">
+		<Heading level={4} tag="p" size="md" sizeMd="lg" weight="medium" leading="snug">
 			{#if heroPresentation(page.url) === 'card'}
 				{tuxedo.intro.closing} Tuxedo Original.
 			{:else}
@@ -40,17 +41,17 @@
 		<div class="grid gap-4 md:grid-cols-5 md:gap-6">
 			<div class="md:col-span-2">
 				<img src={story.image} alt={story.alt} width="1200" height="1600" loading="lazy" class="w-full" />
-				<Heading tag="p" size="sm" weight="medium" class="mt-2">{story.credit}</Heading>
+				<Heading level={5} tag="p" size="sm" weight="medium" class="mt-2">{story.credit}</Heading>
 			</div>
 			<div class="grid grid-rows-[1fr_auto] md:col-span-3">
 				<div class="relative aspect-[3/4] overflow-hidden md:aspect-auto">
 					<img src={story.detailImage} alt={story.detailAlt} width="1800" height="2400" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-[50%_28%]" />
 				</div>
-				<Heading tag="p" size="sm" weight="medium" class="mt-2">{story.detail}</Heading>
+				<Heading level={5} tag="p" size="sm" weight="medium" class="mt-2">{story.detail}</Heading>
 			</div>
 		</div>
 		<figcaption class="mt-6 max-w-2xl">
-			<Heading tag="p" size="md" sizeMd="lg" leading="snug" weight="medium" balance={false}>
+			<Heading level={4} tag="p" size="md" sizeMd="lg" leading="snug" weight="medium" balance={false}>
 				{story.caption}
 			</Heading>
 		</figcaption>
@@ -59,8 +60,12 @@
 
 <Section id="order" tone="surface" class="border-t border-line pb-0">
 	<Heading level={2} size="xl">{tuxedo.pricingLabel}</Heading>
-	<Heading tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" class="mt-4 max-w-3xl">{tuxedo.studioNote}</Heading>
+	<Heading level={4} tag="p" size="md" sizeMd="lg" weight="medium" leading="snug" class="mt-4 max-w-3xl">{tuxedo.studioNote}</Heading>
 	<OrderForm formToken={data.formToken} isTuxedo />
 </Section>
 
-<Faq faqContent={tuxedo.faq} />
+{#snippet priceTable()}
+	<TuxedoPriceTable />
+{/snippet}
+
+<Faq faqContent={tuxedo.faq} first={{ question: tuxedo.priceTable.heading, answer: priceTable }} />

@@ -1,4 +1,5 @@
 import { dev } from '$app/environment';
+import { env } from '$env/dynamic/private';
 import { error } from '@sveltejs/kit';
 import { artworkPath } from './artwork';
 import type { Product } from '$lib/pricing/config';
@@ -15,8 +16,10 @@ interface TestOrder {
 const uploads = new Map<string, { size: number; type: string; received: boolean }>();
 const orders = new Map<string, TestOrder>();
 
+export const localCheckout = dev && env.LOCAL_CHECKOUT === '1';
+
 export function requireLocal(url: URL) {
-	if (!dev || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) error(404);
+	if (!localCheckout || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) error(404);
 }
 
 function remember<T>(map: Map<string, T>, key: string, value: T) {

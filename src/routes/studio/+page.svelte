@@ -16,7 +16,7 @@
 		</Heading>
 		<div class="max-w-[44rem] space-y-4">
 			{#each studio.paragraphs as paragraph}
-				<Heading tag="p" size="base" sizeMd="md" leading="snug" weight="medium" balance={false}>
+				<Heading level={4} tag="p" size="base" sizeMd="md" leading="snug" weight="medium" balance={false}>
 					{paragraph}
 				</Heading>
 			{/each}

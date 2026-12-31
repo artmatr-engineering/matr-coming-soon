@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import Section from '$lib/components/ui/Section.svelte';
 	import Heading from '$lib/components/ui/Heading.svelte';
@@ -7,7 +8,11 @@
 	import type { FaqContent } from '$lib/content/types';
 	import { cn } from '$lib/cn';
 
-	let { faqContent = defaultFaq }: { faqContent?: FaqContent } = $props();
+	let {
+		faqContent = defaultFaq,
+		first
+	}: { faqContent?: FaqContent; first?: { question: string; answer: Snippet } } = $props();
+	const items = $derived(first ? [first, ...faqContent.items] : faqContent.items);
 	let openIndex = $state<number | null>(0);
 
 	function toggle(i: number) {
@@ -24,7 +29,7 @@
 		</div>
 
 		<div class="flex flex-col md:col-span-7">
-			{#each faqContent.items as item, i (item.question)}
+			{#each items as item, i (item.question)}
 				{@const open = openIndex === i}
 				<div class="border-b-2 border-ink last:border-b-0">
 					<button
@@ -43,12 +48,16 @@
 					</button>
 					{#if open}
 						<div transition:slide={{ duration: 250 }}>
+							{#if typeof item.answer !== 'string'}
+								<div class="max-w-3xl px-container pb-6 md:px-8">{@render item.answer()}</div>
+							{:else}
 							<Heading level={4} tag="p" weight="medium" tone="muted" class="max-w-3xl px-container pb-6 md:px-8">
 								{item.answer}
-								{#if item.link}
-									<a href={item.link.href} class="mt-3 block w-fit text-ink underline underline-offset-4">{item.link.label}</a>
+								{#if 'link' in item && item.link}
+									<a href={item.link.href} class="mt-3 block w-fit"><Heading level={4} tag="span" weight="medium" tone="ink" underline>{item.link.label}</Heading></a>
 								{/if}
 							</Heading>
+							{/if}
 						</div>
 					{/if}
 				</div>

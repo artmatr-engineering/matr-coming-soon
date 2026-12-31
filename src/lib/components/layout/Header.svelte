@@ -114,11 +114,11 @@
 				onclick={(e) => navigate(e, '/')}
 			>
 				<Logo class="h-7 w-auto" />
-				<Heading tag="span" size="lg" weight="bold" leading="none" tracking="tighter" balance={false} class="whitespace-nowrap"
+				<Heading level={2} tag="span" size="lg" weight="bold" leading="none" tracking="tighter" balance={false} class="whitespace-nowrap"
 					>matr labs</Heading
 				>
 				{#if largeLogo && overDark}
-					<span class="border-l border-current/60 pl-2 text-[clamp(10px,3vw,14px)] leading-[1.05] font-medium tracking-tight md:hidden">Fine Art Printing<br />Reinvented</span>
+					<Heading level={6} tag="span" weight="medium" balance={false} class="border-l border-current/60 pl-2 md:hidden">Fine Art Printing<br />Reinvented</Heading>
 				{/if}
 			</a>
 
@@ -130,11 +130,11 @@
 						aria-current={i === activeIndex ? 'page' : undefined}
 						onclick={(e) => smoothScrollIfSamePage(e, item.href)}
 						class={cn(
-							'whitespace-nowrap text-sm font-medium transition-colors duration-300 hover:opacity-70',
+							'transition-colors duration-300 hover:opacity-70',
 							inkClass
 						)}
 					>
-						{item.label}
+						<Heading level={5} tag="span" weight="medium" leading="normal" tracking="normal" balance={false} class="block whitespace-nowrap">{item.label}</Heading>
 					</a>
 				{/each}
 				<span
@@ -160,9 +160,9 @@
 					<Icon name="cart" class={cn('h-5 w-5 transition-colors duration-300', inkClass, open && 'max-md:text-ink')} />
 					{#if cart.count > 0}
 						<span
-							class="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-ink"
+							class="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1"
 						>
-							{cart.count}
+							<Heading level={6} tag="span" size="2xs" tone="ink">{cart.count}</Heading>
 						</span>
 					{/if}
 				</button>
@@ -179,13 +179,14 @@
 					class="py-2"
 				>
 					<Heading
+						level={6}
 						tag="span"
-						size="xs"
+						size="nav"
 						weight={item.href === page.url.pathname ? 'bold' : 'medium'}
 						tone={mobileTone}
 						underline={item.href === page.url.pathname}
 						balance={false}
-						class="whitespace-nowrap transition-colors duration-300 max-[410px]:text-[3.1vw]"
+						class="whitespace-nowrap transition-colors duration-300"
 					>
 						{item.label}
 					</Heading>

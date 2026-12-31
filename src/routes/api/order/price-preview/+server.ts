@@ -1,5 +1,5 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { calculateOrderTotal, toInches } from '$lib/pricing/calculate';
+import { calculateOrderTotal, exceedsMaxSide, toInches } from '$lib/pricing/calculate';
 import { addOnOptions, MAX_PRINT_SIDE_IN, MAX_ITEM_QUANTITY } from '$lib/pricing/config';
 import { computeCompareAtTotalCents } from '$lib/server/pricing';
 
@@ -29,7 +29,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const widthIn = toInches(rawWidth, rawUnit);
 	const heightIn = toInches(rawHeight, rawUnit);
-	if (widthIn > MAX_PRINT_SIDE_IN || heightIn > MAX_PRINT_SIDE_IN) {
+	if (exceedsMaxSide(widthIn, heightIn)) {
 		return fail(`${MAX_PRINT_SIDE_IN} in is the largest side we can print.`);
 	}
 

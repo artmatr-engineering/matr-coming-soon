@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { dev } from '$app/environment';
 	import { page } from '$app/state';
 	import Heading from '$lib/components/ui/Heading.svelte';
 	import ArrowLink from '$lib/components/ui/ArrowLink.svelte';
@@ -65,8 +64,8 @@
 </script>
 
 <div class="flex h-full flex-col">
-	{#if dev}<p class="pb-3 text-sm font-medium">Local checkout test · No charge. Try code TEST10.</p>{/if}
-	{#if page.data.reviewPreview}<p class="pb-3 text-sm font-medium">Preview only. Checkout is disabled.</p>{/if}
+	{#if page.data.localCheckout}<Heading level={5} tag="p" weight="medium" class="pb-3">Local checkout test · No charge. Try code TEST10.</Heading>{/if}
+	{#if page.data.reviewPreview}<Heading level={5} tag="p" weight="medium" class="pb-3">Preview only. Checkout is disabled.</Heading>{/if}
 	<div class="min-h-0 flex-1 overflow-y-auto">
 		{#if cart.items.length === 0}
 			<div class="border border-dashed border-line px-6 py-10 text-center">
@@ -193,7 +192,7 @@
 					/>
 				</div>
 				{#if discountError}
-					<Heading level={6} tag="p" class="mt-1 text-danger">{discountError}</Heading>
+					<Heading level={6} tag="p" tone="danger" class="mt-1">{discountError}</Heading>
 				{/if}
 			{/if}
 
@@ -213,7 +212,7 @@
 			/>
 
 			{#if error}
-				<Heading level={6} tag="p" class="mt-4 text-danger">{error}</Heading>
+				<Heading level={6} tag="p" tone="danger" class="mt-4">{error}</Heading>
 			{/if}
 
 			<ArrowLink

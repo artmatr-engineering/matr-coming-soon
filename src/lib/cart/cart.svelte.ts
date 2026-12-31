@@ -138,7 +138,7 @@ export class CartStore {
 	add(input: AddCartItemInput): AddCartItemResult {
 		if (this.isFull) return { ok: false, error: 'max-items' };
 
-		const total = calculateOrderTotal(input.widthIn, input.heightIn, input.optionIds, input.quantity,
+		const total = calculateOrderTotal(input.widthIn, input.heightIn, input.optionIds, Math.min(MAX_ITEM_QUANTITY, input.quantity),
 			input.product === 'tuxedo-original' ? tuxedoPricing : undefined);
 		const id = crypto.randomUUID();
 

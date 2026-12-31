@@ -44,15 +44,14 @@ export function isProduct(value: unknown): value is Product {
 }
 
 export const MAX_PRINT_SIDE_IN = 48;
-export const TUXEDO_MIN_AREA = 100;
+export const TUXEDO_MIN_SIDE_IN = 6;
 export const tuxedoPricing: PricingConfig = {
-  minWidthIn: 0,
-  minHeightIn: 0,
-  minPrice: 0,
+  minWidthIn: TUXEDO_MIN_SIDE_IN,
+  minHeightIn: TUXEDO_MIN_SIDE_IN,
+  minPrice: 100,
   rounding: 'dollar',
   zones: [
-    { upToSqIn: 0, ratePerSqIn: 0 },
-    { upToSqIn: 100, ratePerSqIn: 1 },
+    { upToSqIn: 100, ratePerSqIn: 0 },
     { upToSqIn: 300, ratePerSqIn: 0.85 },
     { upToSqIn: Infinity, ratePerSqIn: 0.70 },
   ],

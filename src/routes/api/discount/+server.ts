@@ -1,5 +1,4 @@
-import { dev } from '$app/environment';
-import { localDiscount, requireLocal } from '$lib/server/local-checkout';
+import { localCheckout, localDiscount, requireLocal } from '$lib/server/local-checkout';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { verifySession } from '$lib/server/security';
 import { lookupDiscountCode } from '$lib/server/shopify';
@@ -24,8 +23,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	}
 
 	try {
-		if (dev) requireLocal(url);
-		const discount = dev ? localDiscount(code) : await lookupDiscountCode(code);
+		if (localCheckout) requireLocal(url);
+		const discount = localCheckout ? localDiscount(code) : await lookupDiscountCode(code);
 		const discountCents = computeDiscountCents(subtotalCents, discount);
 		return json({ ok: true, code, title: discount.title, discountCents });
 	} catch (err) {

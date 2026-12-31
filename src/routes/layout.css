@@ -7,6 +7,8 @@
     "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
 
+  --text-2xs: 0.625rem;
+  --text-nav: min(0.75rem, 3.1vw);
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -17,6 +19,10 @@
   --text-hero: clamp(3rem, 8vw, 7rem);
   --text-statement: min(9.5cqw, 6vh + 2vw, 6rem);
   --text-display: clamp(3.5rem, 11vw, 11rem);
+  --text-lead: min(4.6cqw, 4.7svh, 3rem);
+  --text-pitch: min(7.9cqw, 9svh, 6.5rem);
+  --text-lockup: clamp(1.875rem, 9vw, 3.5rem);
+  --text-lockup-tag: calc(var(--text-lockup) * 0.39);
 
   --leading-none: 0.85;
   --leading-tighter: 0.9;
@@ -44,6 +50,19 @@
   --spacing-container: clamp(1.25rem, 4vw, 4rem);
 
   --container-max: 120rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --text-lead: clamp(1.25rem, 6cqw, 2rem);
+    --text-pitch: min(12cqw, 7svh, 4rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-lockup: clamp(2.25rem, 3.8vw, 3.75rem);
+  }
 }
 
 html {
