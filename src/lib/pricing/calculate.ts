@@ -2,6 +2,8 @@ import {
 	pricingConfig,
 	addOnOptions,
 	addOnPricingConfigs,
+	TUXEDO_MIN_SIDE_IN,
+	MAX_PRINT_SIDE_IN,
 	type PricingConfig,
 	type AddOnOption
 } from './config';
@@ -38,6 +40,27 @@ export function toInches(value: number, unit: 'in' | 'cm'): number {
 	return unit === 'cm' ? cmToInches(value) : value;
 }
 
+export function roundSize(value: number): number {
+	return +value.toFixed(2);
+}
+
+export function exceedsMaxSide(widthIn: number, heightIn: number): boolean {
+	return Math.max(widthIn, heightIn) > MAX_PRINT_SIDE_IN + 1e-6;
+}
+
+export function fitToAspect(widthIn: number, aspect: number, minSideIn = 0): { widthIn: number; heightIn: number } {
+	const width = Math.max(widthIn, minSideIn, minSideIn * aspect);
+	const scale = Math.min(1, MAX_PRINT_SIDE_IN / Math.max(width, width / aspect));
+	return { widthIn: width * scale, heightIn: (width * scale) / aspect };
+}
+
+export function tuxedoSizeError(widthIn: number, heightIn: number) {
+	if (![widthIn, heightIn].every((n) => Number.isFinite(n) && n > 0)) return 'invalid';
+	if (exceedsMaxSide(widthIn, heightIn)) return 'maximum';
+	if (Math.min(widthIn, heightIn) < TUXEDO_MIN_SIDE_IN - 1e-6) return 'minimum';
+	return null;
+}
+
 export function calculatePriceCents(
 	widthIn: number,
 	heightIn: number,
@@ -58,8 +81,10 @@ export function calculatePriceCents(
 		lowerBound = zone.upToSqIn;
 	}
 
-	const centsExact = Math.round(price * 100);
-	const priceCents = Math.ceil(centsExact / 100) * 100;
+	// Ignore floating-point noise at whole dollars. Oil Edition rounds to cents first.
+	const priceCents = cfg.rounding === 'dollar'
+		? Math.ceil(price - 1e-10) * 100
+		: Math.ceil(Math.round(price * 100) / 100) * 100;
 
 	return { billableWidthIn: w, billableHeightIn: h, sqIn, priceCents };
 }

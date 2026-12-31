@@ -1,0 +1,108 @@
+{
+  "title": "Tuxedo Originals | Matr Labs",
+  "description": "A new way for artists to create. Our signature process gives your digital image rich, dimensional texture in real oil paint on museum-quality Belgian linen.",
+  "intro": {
+    "opening": "We love paintings. We love digital printing. We just wish the two had more in common.",
+    "body": "Painting has a richness and physical presence that’s hard to reproduce. Digital printing gives artists extraordinary freedom and flexibility. We spent 12 years figuring out how to bring the two together.",
+    "closing": "The result? The"
+  },
+  "story": {
+    "heading": "Look closer.",
+    "image": "/images/tuxedo/studio.webp",
+    "alt": "A fragmented portrait in peach, blue and black mounted in the Matr studio.",
+    "credit": "Artwork by Travis LeRoy Southworth",
+    "detailImage": "/images/tuxedo/detail.webp",
+    "detailAlt": "Light catches fine ridges of oil paint around an eye and a curved sweep of blue and black.",
+    "detail": "Surface detail",
+    "caption": "A conventional print can show the texture you’ve captured in a photograph or drawn on a screen. With a Tuxedo Original, there’s texture in the print itself. Up close, you can see the weave of the linen beneath the oil paint."
+  },
+  "pricingLabel": "Price your Tuxedo Original",
+  "studioNote": "Upload your work and choose your print size. Our studio artists take their cues from your image as they decide how much texture to add and where.",
+  "notice": "Local test checkout · No payment, production order or shipping. Use a sample file.",
+  "faq": {
+    "heading": "Frequently asked\nquestions",
+    "items": [
+      {
+        "question": "How does a Tuxedo Original differ from an Oil Edition?",
+        "answer": "We use real oil paint and Belgian linen for both. The difference is texture. An Oil Edition has a smooth surface. A Tuxedo Original has a subtle relief that catches the light and gives your image depth."
+      },
+      {
+        "question": "Can I print my photographs this way?",
+        "answer": "Yes. You can start with a digital photograph or a film scan. Try imagining how the grain of the linen might play against a smooth sky or a deep shadow in your photograph."
+      },
+      {
+        "question": "How should I prepare my file?",
+        "answer": "Prepare a JPG, PNG or PDF up to 50 MB. We recommend at least 150 pixels per inch at your chosen size. For a 20 × 16 inch piece, that’s 3,000 × 2,400 pixels."
+      },
+      {
+        "question": "How do you choose the texture?",
+        "answer": "Our artists look at your image as a whole. The trick is finding just enough texture to draw you in while keeping the details you love in focus."
+      },
+      {
+        "question": "Will I see a proof?",
+        "answer": "Once you place your order, our artists get started without a separate proof or approval step. If you have questions about your image, get in touch before you order.",
+        "link": {
+          "label": "Ask us about your image",
+          "href": "/contact#contact"
+        }
+      },
+      {
+        "question": "How will the colors look in person?",
+        "answer": "Your screen gives off light. Oil paint reflects the light in your room. That’s why colors can look a little different from what you see on screen. The texture also varies from piece to piece."
+      },
+      {
+        "question": "Is varnishing available?",
+        "answer": "Yes. Choose Varnish when you order and you’ll see how much it adds for your size. We charge the same rate as we do for Oil Editions."
+      },
+      {
+        "question": "What if I have a deadline or need advice on delivery or framing?",
+        "answer": "Tell us the size you have in mind, where the work is going and when you need it. Our team can advise you on timing, shipping and framing before you order.",
+        "link": {
+          "label": "Ask the team",
+          "href": "/contact#contact"
+        }
+      },
+      {
+        "question": "Can I collaborate with the artists on a particular finish?",
+        "answer": "Have a particular texture or finish in mind? That’s a great reason to talk to Studio+. We’ll explore materials and surfaces with you and agree on a price before we begin.",
+        "link": {
+          "label": "Discuss a Studio+ project",
+          "href": "/contact?type=studio#contact"
+        }
+      }
+    ]
+  },
+  "sampleSizes": [
+    { "widthIn": 12, "heightIn": 12 },
+    { "widthIn": 16, "heightIn": 20 },
+    { "widthIn": 24, "heightIn": 24 }
+  ],
+  "priceTable": {
+    "heading": "How does pricing work?",
+    "areaLabel": "Area",
+    "priceLabel": "Price",
+    "firstArea": "Up to {area} square inches",
+    "nextArea": "Next {area} square inches",
+    "restArea": "Above {area} square inches",
+    "flatPrice": "{price} flat",
+    "ratePrice": "{price} per sq in",
+    "note": "We round each artwork’s price up to the nearest dollar. "
+  },
+  "sizeRange": {
+    "in": "Each side can be 6 to 48 inches.",
+    "cm": "Each side can be 15.24 to 121.92 centimeters."
+  },
+  "minimum": {
+    "in": "6 inches is the smallest side we can print.",
+    "cm": "15.24 centimeters is the smallest side we can print."
+  },
+  "maximum": {
+    "in": "48 inches is the largest side we can print.",
+    "cm": "121.92 centimeters is the largest side we can print."
+  },
+  "aspect": "Your image and selected size have different proportions. Adjust the dimensions or choose another file to keep the full composition.",
+  "lowResolution": "This image is below 150 pixels per inch at the selected size.",
+  "localFile": "Your file stays on this computer during local testing.",
+  "previewNote": "The preview shows composition only.",
+  "promoNotice": "We may feature your work in our marketing and social posts."
+}

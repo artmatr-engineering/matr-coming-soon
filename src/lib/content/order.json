@@ -53,6 +53,7 @@
     "promoNotice": "Part of our promotional pricing: we may feature your print in our marketing and social posts.",
     "promoOptOutLabel": "Don't use my artwork for promotion",
     "errorInvalidSize": "Add a width and height first.",
+    "errorSizePositive": "Width and height must be more than 0.",
     "errorMaxSize": "48\" (121 cm) is the largest side we can print.",
     "errorInvalidFile": "That file's too big or not a supported type.",
     "errorCartFull": "Your cart is full. Remove an item to add another.",

@@ -26,8 +26,8 @@
 				<Icon name="cookie" class="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" />
 				<Heading level={6} tag="p" tone="muted" class="max-w-2xl">
 					{cookieConsentContent.banner.body}
-					<button type="button" onclick={() => (openPrivacy = true)} class="underline hover:text-ink">
-						{cookieConsentContent.banner.policyLinkLabel}
+					<button type="button" onclick={() => (openPrivacy = true)} >
+						<Heading level={6} tag="span" tone="muted" underline class="hover:text-ink">{cookieConsentContent.banner.policyLinkLabel}</Heading>
 					</button>
 				</Heading>
 			</div>

@@ -1,3 +1,4 @@
+import { isProduct, type Product } from '$lib/pricing/config';
 import type { OrderLineItemOption } from '$lib/pricing/calculate';
 import type { CartItem, AppliedDiscount } from './cart.svelte';
 
@@ -9,6 +10,7 @@ const FILES_STORE = 'files';
 const SAVE_DEBOUNCE_MS = 250;
 
 export interface PersistedCartItemV1 {
+	product?: Product;
 	id: string;
 	projectName: string;
 	rawWidth: number;
@@ -68,6 +70,7 @@ function isValidPersistedItem(value: unknown): value is PersistedCartItemV1 {
 	const v = value as Record<string, unknown>;
 	return (
 		typeof v.id === 'string' &&
+		(v.product === undefined || isProduct(v.product)) &&
 		typeof v.projectName === 'string' &&
 		typeof v.rawWidth === 'number' &&
 		typeof v.rawHeight === 'number' &&
@@ -117,6 +120,7 @@ function serializeCart(items: CartItem[], discount: AppliedDiscount | null): Per
 		version: SCHEMA_VERSION,
 		items: items.map((item) => ({
 			id: item.id,
+			product: item.product,
 			projectName: item.projectName,
 			rawWidth: item.rawWidth,
 			rawHeight: item.rawHeight,

@@ -149,7 +149,7 @@
 				</Field>
 
 				{#if error}
-					<Heading level={6} tag="p" class="mb-4 text-danger">{error}</Heading>
+					<Heading level={6} tag="p" tone="danger" class="mb-4">{error}</Heading>
 				{/if}
 
 				<ArrowLink

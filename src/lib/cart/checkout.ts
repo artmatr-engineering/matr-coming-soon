@@ -33,9 +33,10 @@ export async function submitCheckout(
 	}
 
 	try {
+		const items = [...cart.items];
 		let artworkPaths: (string | null)[];
 		try {
-			artworkPaths = await Promise.all(cart.items.map((item) => resolveArtworkPath(formToken, item)));
+			artworkPaths = await Promise.all(items.map((item) => resolveArtworkPath(formToken, item)));
 		} catch (err) {
 			paymentWindow?.close();
 			return {
@@ -44,8 +45,14 @@ export async function submitCheckout(
 			};
 		}
 
+		if (cart.items.length !== items.length || items.some((item, i) => item.id !== cart.items[i]?.id)) {
+			paymentWindow?.close();
+			return { ok: false, error: 'Your cart changed during upload. Review your items and try again.' };
+		}
+
 		const payload = {
 			items: cart.items.map((item, index) => ({
+				product: item.product,
 				projectName: item.projectName,
 				rawWidth: item.rawWidth,
 				rawHeight: item.rawHeight,
@@ -53,11 +60,12 @@ export async function submitCheckout(
 				optionIds: item.options.map((o) => o.id),
 				quantity: item.quantity,
 				artworkPath: artworkPaths[index],
-				artworkFileName: item.file?.name ?? null,
+				artworkFileName: item.file?.name ?? item.fileName,
 				promoOptOut: item.promoOptOut
 			})),
 			company,
 			formToken,
+			expectedTotalCents: cart.totalCents,
 			discountCode: cart.discount?.code
 		};
 

@@ -91,6 +91,17 @@ describe('CartStore.updateQuantity', () => {
 });
 
 describe('CartStore.subtotalCents', () => {
+	it('keeps the product and its price through quantity edits in a mixed cart', () => {
+		const store = new CartStore();
+		const size = { rawWidth: 20, rawHeight: 16, widthIn: 20, heightIn: 16 };
+		store.add(makeInput(size));
+		store.add(makeInput({ ...size, product: 'tuxedo-original', optionIds: ['varnish'] }));
+		expect(store.items.map(item => item.product)).toEqual(['oil-edition', 'tuxedo-original']);
+		expect(store.subtotalCents).toBe(10600 + 32700);
+		store.updateQuantity(store.items[1].id, 2);
+		expect(store.subtotalCents).toBe(10600 + 2 * 32700);
+	});
+
 	it('sums unit price times quantity across items', () => {
 		const store = new CartStore();
 		store.add(makeInput({ widthIn: 8, heightIn: 10, optionIds: [], quantity: 2 }));

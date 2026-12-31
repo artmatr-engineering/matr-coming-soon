@@ -11,8 +11,10 @@
 	import { tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { homeConcept } from '$lib/hero/presentation';
+	const concept = $derived(homeConcept(page.url));
+	const largeLogo = $derived(concept === 'a' || concept === 'b');
 	import { smoothScrollIfSamePage } from '$lib/scroll';
-	import { announcementState } from './announcement-state.svelte';
 
 	let { formToken }: { formToken: string } = $props();
 
@@ -94,14 +96,12 @@
 
 	const inkClass = $derived(overDark ? 'text-surface' : 'text-ink');
 	const mobileTone = $derived(overDark && !open ? 'surface' : 'ink');
-	const announcementShown = $derived(!announcementState.dismissed && !announcementState.hiddenByScroll);
 </script>
 
 <header
 	class={cn(
-		'fixed inset-x-0 z-50 w-full [view-transition-name:site-header] transition-[top,transform,background-color] duration-300 ease-out',
+		'fixed inset-x-0 top-0 z-50 w-full [view-transition-name:site-header] transition-[top,transform,background-color] duration-300 ease-out',
 		overDark ? 'bg-transparent' : 'bg-surface',
-		announcementShown ? 'top-6' : 'top-0',
 		hiddenByScroll && !open ? 'max-md:-translate-y-full' : 'max-md:translate-y-0'
 	)}
 >
@@ -109,14 +109,17 @@
 		<div class="relative flex h-16 items-center justify-between">
 			<a
 				href="/"
-				class={cn('flex items-end gap-2.5 transition-colors duration-300', inkClass, open && 'max-md:text-ink')}
+				class={cn('flex items-end gap-2.5 transition-colors duration-300', inkClass, open && 'max-md:text-ink', largeLogo && overDark && 'md:invisible')}
 				aria-label="matr labs, home"
 				onclick={(e) => navigate(e, '/')}
 			>
 				<Logo class="h-7 w-auto" />
-				<Heading tag="span" size="lg" weight="bold" leading="none" tracking="tighter" balance={false} class="whitespace-nowrap"
+				<Heading level={2} tag="span" size="lg" weight="bold" leading="none" tracking="tighter" balance={false} class="whitespace-nowrap"
 					>matr labs</Heading
 				>
+				{#if largeLogo && overDark}
+					<Heading level={6} tag="span" weight="medium" balance={false} class="border-l border-current/60 pl-2 md:hidden">Fine Art Printing<br />Reinvented</Heading>
+				{/if}
 			</a>
 
 			<nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-4 md:flex lg:gap-8">
@@ -127,11 +130,11 @@
 						aria-current={i === activeIndex ? 'page' : undefined}
 						onclick={(e) => smoothScrollIfSamePage(e, item.href)}
 						class={cn(
-							'whitespace-nowrap text-sm font-medium transition-colors duration-300 hover:opacity-70',
+							'transition-colors duration-300 hover:opacity-70',
 							inkClass
 						)}
 					>
-						{item.label}
+						<Heading level={5} tag="span" weight="medium" leading="normal" tracking="normal" balance={false} class="block whitespace-nowrap">{item.label}</Heading>
 					</a>
 				{/each}
 				<span
@@ -157,9 +160,9 @@
 					<Icon name="cart" class={cn('h-5 w-5 transition-colors duration-300', inkClass, open && 'max-md:text-ink')} />
 					{#if cart.count > 0}
 						<span
-							class="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-semibold text-ink"
+							class="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1"
 						>
-							{cart.count}
+							<Heading level={6} tag="span" size="2xs" tone="ink">{cart.count}</Heading>
 						</span>
 					{/if}
 				</button>
@@ -170,20 +173,22 @@
 			{#each navContent.items as item (item.href)}
 				<a
 					href={item.href}
+					aria-label={item.label}
 					aria-current={item.href === page.url.pathname ? 'page' : undefined}
 					onclick={(e) => navigate(e, item.href)}
 					class="py-2"
 				>
 					<Heading
+						level={6}
 						tag="span"
-						size="xs"
+						size="nav"
 						weight={item.href === page.url.pathname ? 'bold' : 'medium'}
 						tone={mobileTone}
 						underline={item.href === page.url.pathname}
 						balance={false}
 						class="whitespace-nowrap transition-colors duration-300"
 					>
-						{item.shortLabel ?? item.label}
+						{item.label}
 					</Heading>
 				</a>
 			{/each}

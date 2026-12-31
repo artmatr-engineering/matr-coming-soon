@@ -17,6 +17,7 @@ function createLocalStorageStub() {
 function makeItem(overrides: Partial<CartItem> = {}): CartItem {
 	return {
 		id: crypto.randomUUID(),
+		product: 'oil-edition',
 		projectName: 'Red Desert',
 		rawWidth: 8,
 		rawHeight: 10,
@@ -50,7 +51,7 @@ describe('persistence (localStorage)', () => {
 		vi.stubGlobal('window', { localStorage: createLocalStorageStub() });
 		const persistence = await import('./persistence');
 
-		const items = [makeItem(), makeItem({ fileName: 'art.png', file: new File([], 'art.png') })];
+		const items = [makeItem(), makeItem({ product: 'tuxedo-original', fileName: 'art.png', file: new File([], 'art.png') })];
 		const discount: AppliedDiscount = { code: 'SAVE10', title: '10% off', discountCents: 500 };
 
 		persistence.saveCartMetaNow(items, discount);
@@ -58,6 +59,7 @@ describe('persistence (localStorage)', () => {
 
 		expect(loaded?.discount).toEqual(discount);
 		expect(loaded?.items.map((i) => i.id)).toEqual(items.map((i) => i.id));
+		expect(loaded?.items[1].product).toBe('tuxedo-original');
 		expect(loaded?.items[1].hasFile).toBe(true);
 		expect(loaded?.items[0].hasFile).toBe(false);
 	});

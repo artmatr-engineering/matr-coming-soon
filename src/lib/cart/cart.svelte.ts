@@ -1,5 +1,6 @@
+import { dev } from '$app/environment';
 import { calculateOrderTotal, type OrderLineItemOption } from '$lib/pricing/calculate';
-import { MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from '$lib/pricing/config';
+import { type Product, tuxedoPricing, MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from '$lib/pricing/config';
 import { orderContent } from '$lib/content';
 import { toast } from '$lib/toast/toast.svelte';
 import * as persistence from './persistence';
@@ -8,6 +9,7 @@ import { releaseArtworkUpload } from './artwork-upload.svelte';
 const ARTWORK_PATH_MAX_AGE_MS = 6 * 24 * 60 * 60 * 1000;
 
 export interface CartItem {
+	product: Product;
 	id: string;
 	projectName: string;
 	rawWidth: number;
@@ -28,6 +30,7 @@ export interface CartItem {
 }
 
 export interface AddCartItemInput {
+	product?: Product;
 	projectName: string;
 	rawWidth: number;
 	rawHeight: number;
@@ -67,10 +70,12 @@ export class CartStore {
 				item.widthIn,
 				item.heightIn,
 				item.options.map((o) => o.id),
-				Math.min(MAX_ITEM_QUANTITY, Math.max(1, Math.round(item.quantity) || 1))
+				Math.min(MAX_ITEM_QUANTITY, Math.max(1, Math.round(item.quantity) || 1)),
+				item.product === 'tuxedo-original' ? tuxedoPricing : undefined
 			);
 			return {
 				id: item.id,
+				product: item.product ?? 'oil-edition',
 				projectName: item.projectName,
 				rawWidth: item.rawWidth,
 				rawHeight: item.rawHeight,
@@ -85,7 +90,7 @@ export class CartStore {
 				previewUrl: null,
 				file: null,
 				promoOptOut: item.promoOptOut === true,
-				...freshArtwork(item.artworkPath ?? null, item.artworkUploadedAt ?? null)
+				...freshArtwork(dev ? null : item.artworkPath ?? null, item.artworkUploadedAt ?? null)
 			};
 		});
 
@@ -133,10 +138,13 @@ export class CartStore {
 	add(input: AddCartItemInput): AddCartItemResult {
 		if (this.isFull) return { ok: false, error: 'max-items' };
 
-		const total = calculateOrderTotal(input.widthIn, input.heightIn, input.optionIds, input.quantity);
+		const total = calculateOrderTotal(input.widthIn, input.heightIn, input.optionIds, Math.min(MAX_ITEM_QUANTITY, input.quantity),
+			input.product === 'tuxedo-original' ? tuxedoPricing : undefined);
 		const id = crypto.randomUUID();
 
+		this.discount = null;
 		this.items.push({
+			product: input.product ?? 'oil-edition',
 			id,
 			projectName: input.projectName,
 			rawWidth: input.rawWidth,
@@ -174,6 +182,7 @@ export class CartStore {
 		const item = this.items.find((i) => i.id === id);
 		if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
 		if (item && !this.items.some((i) => i.id !== id && i.file === item.file)) releaseArtworkUpload(item.file);
+		this.discount = null;
 		this.items = this.items.filter((i) => i.id !== id);
 		void persistence.deleteFile(id);
 		persistence.scheduleSaveCartMeta(this.items, this.discount);
@@ -193,6 +202,7 @@ export class CartStore {
 		const item = this.items.find((i) => i.id === id);
 		if (!item) return;
 		const clamped = Math.min(MAX_ITEM_QUANTITY, Math.max(1, Math.round(quantity) || 1));
+		if (item.quantity !== clamped) this.discount = null;
 		item.quantity = clamped;
 		persistence.scheduleSaveCartMeta(this.items, this.discount);
 	}

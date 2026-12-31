@@ -47,6 +47,6 @@
 		/>
 	{/if}
 	{#if error}
-		<span class="mt-1 block text-xs text-danger">{error}</span>
+		<Heading level={6} tag="span" tone="danger" class="mt-1 block">{error}</Heading>
 	{/if}
 </svelte:element>

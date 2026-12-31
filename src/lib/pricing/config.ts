@@ -9,6 +9,7 @@ export interface PricingConfig {
   minWidthIn: number;
   minHeightIn: number;
   minPrice: number;
+  rounding?: 'dollar' | 'cent-then-dollar';
   zones: PricingZone[];
 }
 
@@ -32,7 +33,29 @@ export const pricingConfig: PricingConfig = {
   ],
 };
 
+export type Product = 'oil-edition' | 'tuxedo-original';
+export const productNames = {
+  'oil-edition': 'Oil Edition™',
+  'tuxedo-original': 'Tuxedo Original'
+} as const;
+
+export function isProduct(value: unknown): value is Product {
+  return value === 'oil-edition' || value === 'tuxedo-original';
+}
+
 export const MAX_PRINT_SIDE_IN = 48;
+export const TUXEDO_MIN_SIDE_IN = 6;
+export const tuxedoPricing: PricingConfig = {
+  minWidthIn: TUXEDO_MIN_SIDE_IN,
+  minHeightIn: TUXEDO_MIN_SIDE_IN,
+  minPrice: 100,
+  rounding: 'dollar',
+  zones: [
+    { upToSqIn: 100, ratePerSqIn: 0 },
+    { upToSqIn: 300, ratePerSqIn: 0.85 },
+    { upToSqIn: Infinity, ratePerSqIn: 0.70 },
+  ],
+};
 export const MAX_CART_ITEMS = 20;
 export const MAX_ITEM_QUANTITY = 50;
 

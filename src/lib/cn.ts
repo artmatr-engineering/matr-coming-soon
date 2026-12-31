@@ -7,7 +7,7 @@ const twMerge = extendTailwindMerge({
 			spacing: ['section', 'container']
 		},
 		classGroups: {
-			'font-size': [{ text: ['hero', 'statement', 'display'] }]
+			'font-size': [{ text: ['nav', 'hero', 'statement', 'display', 'lead', 'pitch', 'lockup', 'lockup-tag'] }]
 		}
 	}
 });

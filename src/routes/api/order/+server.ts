@@ -1,3 +1,5 @@
+import { isReviewPreview } from '$lib/server/preview';
+import { localCheckout, createLocalOrder, localDiscount, hasLocalUpload, requireLocal } from '$lib/server/local-checkout';
 import { json, type RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
 import {
@@ -9,8 +11,9 @@ import {
 import crypto from 'node:crypto';
 import { artworkExists, isValidArtworkPath } from '$lib/server/artwork';
 import { verifySession, MIN_SUBMIT_MS } from '$lib/server/security';
-import { calculateOrderTotal, toInches, type OrderTotal } from '$lib/pricing/calculate';
+import { calculateOrderTotal, exceedsMaxSide, toInches, tuxedoSizeError, type OrderTotal } from '$lib/pricing/calculate';
 import {
+	type Product, isProduct, tuxedoPricing,
 	addOnOptions,
 	MAX_PRINT_SIDE_IN,
 	MAX_CART_ITEMS,
@@ -18,6 +21,7 @@ import {
 	UNAVAILABLE_OPTION_IDS
 } from '$lib/pricing/config';
 import { orderContent } from '$lib/content';
+import tuxedo from '$lib/content/tuxedo.json';
 import { createDraftOrder, lookupDiscountCode } from '$lib/server/shopify';
 import { computeDiscountCents } from '$lib/pricing/discount';
 
@@ -26,6 +30,7 @@ function fail(error: string, status = 400) {
 }
 
 interface ValidatedItem {
+	product: Product;
 	projectName: string;
 	total: OrderTotal;
 	artworkPath: string;
@@ -34,6 +39,7 @@ interface ValidatedItem {
 }
 
 export const POST: RequestHandler = async ({ request, url }) => {
+	if (isReviewPreview(url)) return fail('Checkout is disabled in this preview.', 403);
 	const body = await request.json().catch(() => null);
 	if (!body) return fail('Invalid request body.');
 
@@ -58,6 +64,8 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	const validated: ValidatedItem[] = [];
 	for (let i = 0; i < body.items.length; i++) {
 		const raw = body.items[i];
+		const product = raw?.product === undefined ? 'oil-edition' : raw.product;
+		if (!isProduct(product)) return fail('Unknown product.');
 		const projectName = String(raw?.projectName ?? '').trim();
 		if (!projectName) {
 			return fail('Give this print a name first.');
@@ -81,10 +89,16 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		const widthIn = toInches(rawWidth, rawUnit);
 		const heightIn = toInches(rawHeight, rawUnit);
 
-		if (widthIn > MAX_PRINT_SIDE_IN || heightIn > MAX_PRINT_SIDE_IN) {
+		if (exceedsMaxSide(widthIn, heightIn)) {
 			return fail(`${MAX_PRINT_SIDE_IN} in is the largest side we can print.`);
 		}
 
+		if (product === 'tuxedo-original') {
+			if (raw.rawUnit !== 'cm' && raw.rawUnit !== 'in') return fail('Invalid unit.');
+			if (tuxedoSizeError(widthIn, heightIn)) return fail(tuxedo.minimum[rawUnit]);
+			if (optionIds.some(id => id !== 'varnish')) return fail('Invalid Tuxedo finish.');
+			if (quantity !== raw.quantity) return fail('Invalid quantity.');
+		}
 		const artworkFileName = String(raw?.artworkFileName ?? '').trim();
 		const artworkPathClaim = String(raw?.artworkPath ?? '').trim();
 		if (!artworkFileName || !artworkPathClaim) {
@@ -95,12 +109,38 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		}
 
 		validated.push({
+			product,
 			projectName,
-			total: calculateOrderTotal(widthIn, heightIn, optionIds, quantity),
+			total: calculateOrderTotal(widthIn, heightIn, optionIds, quantity, product === 'tuxedo-original' ? tuxedoPricing : undefined),
 			artworkPath: artworkPathClaim,
 			artworkFileName,
 			promoOptOut: raw?.promoOptOut === true
 		});
+	}
+
+	const discountCode = String(body.discountCode ?? '').trim();
+	const subtotal = validated.reduce((sum, item) => sum + item.total.totalPriceCents, 0);
+	const changed = (discount: number) => body.expectedTotalCents !== undefined &&
+		body.expectedTotalCents !== subtotal - discount;
+	const priceError = 'The price changed. Refresh your cart and reapply any discount before checking out.';
+
+	if (localCheckout) {
+		requireLocal(url);
+		if (!validated.every(item => hasLocalUpload(item.artworkPath))) {
+			return fail('Test upload expired. Reload the page and try again.');
+		}
+		let discount = 0;
+		try {
+			if (discountCode) discount = computeDiscountCents(subtotal, localDiscount(discountCode));
+		} catch {
+			return fail('Invalid test discount.');
+		}
+		if (changed(discount)) return fail(priceError);
+		return json(createLocalOrder(orderId, { items: validated, subtotal, discount, status: 'pending' }));
+	}
+
+	if (validated.some(item => item.product === 'tuxedo-original') && !env.SHOPIFY_TUXEDO_VARIANT_ID) {
+		return fail('Tuxedo Originals checkout is not configured yet.', 503);
 	}
 
 	let supabase;
@@ -111,7 +151,6 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		return fail('Server is not configured to accept orders yet.', 500);
 	}
 
-	const discountCode = String(body.discountCode ?? '').trim();
 
 	const [shopResult, uploadedResult, discountResult] = await Promise.allSettled([
 		supabase.from(SHOPS_TABLE).select('id').eq('shopify_domain', env.SHOPIFY_STORE_DOMAIN).single(),
@@ -143,8 +182,10 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	}
 	const discount = discountResult.value ? { ...discountResult.value, code: discountCode } : undefined;
 
-	const totalPriceCents = validated.reduce((sum, v) => sum + v.total.totalPriceCents, 0);
+	const totalPriceCents = subtotal;
 	const discountCents = discount ? computeDiscountCents(totalPriceCents, discount) : 0;
+
+	if (changed(discountCents)) return fail(priceError);
 
 	const saveOrder = async (): Promise<boolean> => {
 		const { error: insertError } = await supabase.from(PRINT_ORDERS_TABLE).insert({
@@ -163,6 +204,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		const { error: itemsInsertError } = await supabase.from(ORDER_ITEMS_TABLE).insert(
 			validated.map((v) => ({
 				order_id: orderId,
+				...(v.product === 'tuxedo-original' ? { product: v.product } : {}),
 				project_name: v.projectName || null,
 				width_in: v.total.billableWidthIn,
 				height_in: v.total.billableHeightIn,
@@ -184,10 +226,13 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		return true;
 	};
 
-	const [savedResult, draftResult] = await Promise.allSettled([
-		saveOrder(),
-		createDraftOrder({
+	if (!await saveOrder()) return fail('Could not save your order. Please try again.', 500);
+
+	let draft;
+	try {
+		draft = await createDraftOrder({
 			items: validated.map((v) => ({
+				product: v.product,
 				projectName: v.projectName,
 				widthIn: v.total.billableWidthIn,
 				heightIn: v.total.billableHeightIn,
@@ -198,21 +243,13 @@ export const POST: RequestHandler = async ({ request, url }) => {
 				promoOptOut: v.promoOptOut
 			})),
 			discount
-		})
-	]);
-
-	if (savedResult.status === 'rejected' || !savedResult.value) {
-		if (savedResult.status === 'rejected') console.error('Order save failed:', savedResult.reason);
-		return fail('Could not save your order. Please try again.', 500);
-	}
-
-	if (draftResult.status === 'rejected') {
-		console.error('Shopify draft order failed:', draftResult.reason);
+		});
+	} catch (err) {
+		console.error('Shopify draft order failed:', err);
 		await supabase.from(PRINT_ORDERS_TABLE).update({ status: 'failed' }).eq('id', orderId);
 		return fail('Could not start checkout. Please try again.', 500);
 	}
 
-	const draft = draftResult.value;
 	await supabase
 		.from(PRINT_ORDERS_TABLE)
 		.update({
